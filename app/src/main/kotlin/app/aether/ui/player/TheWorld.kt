@@ -27,7 +27,6 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -89,8 +88,9 @@ private val LabelReach = 25.dp
 
 /** How far outside the globe the controls float, and how large they are. */
 private val Orbit = 54.dp
+private val PlayOrbit = 60.dp
 private val PlaySize = 44.dp
-private val SkipSize = 46.dp
+private val SkipSize = 44.dp
 private val KeySize = 44.dp
 
 /** A little air between the globe's rim and the screen's edges, where the arc is widest. */
@@ -205,7 +205,7 @@ fun TheWorld(
         val widthPx = with(density) { width.toPx() }
         val heightPx = with(density) { height.toPx() }
         val pivot = Offset(widthPx / 2f, heightPx)
-        val globe = minOf(width / 2 - GlobeInset, height - Orbit - PlaySize / 2 - 4.dp).coerceAtLeast(1.dp)
+        val globe = minOf(width / 2 - GlobeInset, height - PlayOrbit - PlaySize / 2 - 4.dp).coerceAtLeast(1.dp)
         val globePx = with(density) { globe.toPx() }
         val orbit = globe + Orbit
 
@@ -453,14 +453,14 @@ fun TheWorld(
                 // the arc, as the reference's 0:00 and total are.
                 if (at <= 0f || at >= 1f) {
                     center = Offset(
-                        center.x.coerceIn(halfW + 1.dp.toPx(), size.width - halfW - 1.dp.toPx()),
-                        center.y.coerceIn(halfH + 1.dp.toPx(), size.height - halfH - 1.dp.toPx()),
+                        center.x.coerceIn(halfW + 1.5.dp.toPx(), size.width - halfW - 1.5.dp.toPx()),
+                        center.y.coerceIn(halfH + 1.5.dp.toPx(), size.height - halfH - 1.5.dp.toPx()),
                     )
                 }
                 // Leave the screen's edge, the crown to the play key, and the playhead's own time.
                 if (center.x - halfW < 1.dp.toPx() || center.x + halfW > size.width - 1.dp.toPx()) return@forEach
                 if (center.y - halfH < 1.dp.toPx() || center.y + halfH > size.height - 1.dp.toPx()) return@forEach
-                if ((center - Offset(cx, cy - orbit.toPx())).getDistance() < PlaySize.toPx() / 2f + 8.dp.toPx()) return@forEach
+                if ((center - Offset(cx, cy - (globe + PlayOrbit).toPx())).getDistance() < PlaySize.toPx() / 2f + 8.dp.toPx()) return@forEach
                 if ((center - nowCenter).getDistance() < halfW + nowHalfW + 5.dp.toPx()) return@forEach
                 val passed = at <= shown + 0.0008f
                 rotate(rotation, center) {
@@ -473,18 +473,10 @@ fun TheWorld(
                 }
             }
 
-            // The current time, white over the arc.
-            drawText(
-                nowLayout,
-                topLeft = Offset(nowCenter.x - nowHalfW, nowCenter.y - nowHalfH),
-                color = Ink.White,
-                shadow = Shadow(Color.Black.copy(alpha = 0.9f), blurRadius = 6.dp.toPx()),
-            )
-
             if (durationMs > 0) {
                 // The needle, from within the face out to a bead on the tick ring. It starts above
                 // the times at the foot, so it never cuts through them.
-                val fromR = r * 0.56f
+                val fromR = r * 0.58f
                 val from = Offset(cx + dir.x * fromR, cy + dir.y * fromR)
                 val to = Offset(cx + dir.x * (tickOut - 2.dp.toPx()), cy + dir.y * (tickOut - 2.dp.toPx()))
                 drawLine(Ink.White.copy(alpha = 0.05f), from, to, 14.dp.toPx(), StrokeCap.Round)
@@ -517,13 +509,21 @@ fun TheWorld(
                     center = rim,
                 )
             }
+
+            // The current time last, so the bead's light never lies over it.
+            drawText(
+                nowLayout,
+                topLeft = Offset(nowCenter.x - nowHalfW, nowCenter.y - nowHalfH),
+                color = Ink.White,
+                shadow = Shadow(Color.Black.copy(alpha = 0.9f), blurRadius = 6.dp.toPx()),
+            )
         }
 
         // The two times, at the heart of the globe.
         Column(
             Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 40.dp)
+                .padding(bottom = 54.dp)
                 .width(120.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -541,7 +541,7 @@ fun TheWorld(
             { haptics.strong(); actions.playback.previous() },
             Modifier.offset(
                 x = width / 2 - skipX - SkipSize / 2,
-                y = height - 38.dp - SkipSize,
+                y = height - 50.dp - SkipSize,
             ),
             size = SkipSize,
             iconSize = 18.dp,
@@ -553,7 +553,7 @@ fun TheWorld(
             { haptics.strong(); actions.playback.next() },
             Modifier.offset(
                 x = width / 2 + skipX - SkipSize / 2,
-                y = height - 38.dp - SkipSize,
+                y = height - 50.dp - SkipSize,
             ),
             size = SkipSize,
             iconSize = 18.dp,
@@ -597,7 +597,7 @@ fun TheWorld(
             { actions.playback.toggle() },
             Modifier.offset(
                 x = width / 2 - PlaySize / 2,
-                y = height - orbit - PlaySize / 2,
+                y = height - globe - PlayOrbit - PlaySize / 2,
             ),
             size = PlaySize,
             iconSize = 20.dp,

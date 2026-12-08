@@ -519,7 +519,7 @@ private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp) {
     private val pivotY = h - bottom - 6.dp
 
     /** The World's outer ring: the globe, its labels, its ticks and the keys that float above it. */
-    val ringOuter = radius + 76.dp
+    val ringOuter = radius + 82.dp
 
     /** The World's box: the screen's width, from just above its floating keys down to its pivot. */
     val world = Spot(0.dp, pivotY - ringOuter - 10.dp, w, ringOuter + 10.dp)
