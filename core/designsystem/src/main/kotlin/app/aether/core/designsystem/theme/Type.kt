@@ -92,7 +92,7 @@ object Type {
     val Label = TextStyle(fontFamily = Sans, fontWeight = FontWeight.W500, fontSize = 10.sp, lineHeight = 14.sp, letterSpacing = 0.14.em)
     val LabelLarge = TextStyle(fontFamily = Sans, fontWeight = FontWeight.W500, fontSize = 11.5.sp, lineHeight = 16.sp, letterSpacing = 0.12.em)
 
-    /** The wordmark: "Aether", signed in the script. */
+    /** The wordmark: "Chasm", signed in the script. */
     val Inscription = TextStyle(fontFamily = Script, fontWeight = FontWeight.W400, fontSize = 50.sp, lineHeight = 56.sp)
 
     /** Characters as pictures, and the smallest editorial microtype. */

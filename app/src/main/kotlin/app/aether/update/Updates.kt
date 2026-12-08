@@ -309,7 +309,7 @@ class UpdateCenter internal constructor(
     }
 
     companion object {
-        const val REPOSITORY = "GHOSTxASR/AETHER"
+        const val REPOSITORY = "Gabqoder/chasm"
         const val LATEST_URL = "https://api.github.com/repos/$REPOSITORY/releases/latest"
         const val RELEASES_PAGE = "https://github.com/$REPOSITORY/releases/latest"
 
@@ -327,7 +327,7 @@ class UpdateCenter internal constructor(
             // take a release's APK, and only the listener's own AETHER looks for one by itself.
             val release = app.packageName == RELEASE_PACKAGE
             return UpdateCenter(
-                net = HttpsUpdateNet("AETHER/$name (Android music player; update check)"),
+                net = HttpsUpdateNet("CHASM/$name (Android music player; update check)"),
                 store = PrefsUpdateStore(app),
                 installer = PackageUpdateInstaller(app),
                 current = Version.of(name) ?: Version(listOf(0), "0"),
@@ -338,6 +338,6 @@ class UpdateCenter internal constructor(
             )
         }
 
-        private const val RELEASE_PACKAGE = "app.aether"
+        private const val RELEASE_PACKAGE = "official.chasm.player"
     }
 }

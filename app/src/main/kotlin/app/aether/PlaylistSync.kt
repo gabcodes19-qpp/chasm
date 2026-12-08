@@ -480,7 +480,7 @@ class PlaylistSync(
 
     companion object {
         const val LIKED = "liked"
-        private const val TAG = "AetherSync"
+        private const val TAG = "ChasmSync"
         private const val LOCAL = "local:"
         private const val LIKED_PLAYLIST = "LM"
 

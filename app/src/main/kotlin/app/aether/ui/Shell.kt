@@ -324,7 +324,7 @@ fun Shell() {
     val updateState by container.updates.state.collectAsStateWithLifecycle()
     val offered = (updateState as? app.aether.update.UpdateState.Offer)?.release?.version?.toString()
     LaunchedEffect(offered) {
-        if (offered != null && player.visible) keep.note("AETHER $offered is out")
+        if (offered != null && player.visible) keep.note("CHASM $offered is out")
     }
 
     AutoQueue(actions)
@@ -698,7 +698,7 @@ internal fun DayCapsule(modifier: Modifier = Modifier, backdrop: Backdrop? = Loc
     Row(
         modifier
             .height(32.dp)
-            .semantics { contentDescription = "AETHER. $day" }
+            .semantics { contentDescription = "CHASM. $day" }
             .liquidGlass(Corners.Pill, GlassWeight.Key, tint = Ash, backdrop = backdrop)
             .padding(start = 5.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

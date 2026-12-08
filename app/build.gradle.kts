@@ -8,22 +8,23 @@ plugins {
 }
 
 // Release signing: the key and its passwords live outside git, in keystore.properties (ignored) or in
-// AETHER_KEYSTORE_* environment variables. Without either, the release APK is built unsigned.
+// CHASM_KEYSTORE_* environment variables. Without either, the release APK is built unsigned.
 val signing = Properties().apply {
     rootProject.file("keystore.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
 }
 fun secret(key: String, env: String): String? = signing.getProperty(key) ?: System.getenv(env)
-val releaseStore = secret("storeFile", "AETHER_KEYSTORE_FILE")
+val releaseStore = secret("storeFile", "CHASM_KEYSTORE_FILE")
 
 // A release build installed beside the phone's own: -Paether.applicationIdSuffix=.rc. Testing one
 // then needs no uninstall, which would wipe the listener's data.
 val sideBySide = providers.gradleProperty("aether.applicationIdSuffix").orNull
 
 android {
+    // The source keeps AETHER's Kotlin package (its imports and R class); Android sees the id below.
     namespace = "app.aether"
     compileSdk = 37
     defaultConfig {
-        applicationId = "app.aether"
+        applicationId = "official.chasm.player"
         minSdk = 29
         targetSdk = 36
         // major * 1,000,000 + minor * 1,000 + patch, so it only ever rises.
@@ -38,9 +39,9 @@ android {
         if (releaseStore != null) {
             create("release") {
                 storeFile = file(releaseStore)
-                storePassword = secret("storePassword", "AETHER_KEYSTORE_PASSWORD")
-                keyAlias = secret("keyAlias", "AETHER_KEY_ALIAS")
-                keyPassword = secret("keyPassword", "AETHER_KEY_PASSWORD")
+                storePassword = secret("storePassword", "CHASM_KEYSTORE_PASSWORD")
+                keyAlias = secret("keyAlias", "CHASM_KEY_ALIAS")
+                keyPassword = secret("keyPassword", "CHASM_KEY_PASSWORD")
             }
         }
     }
