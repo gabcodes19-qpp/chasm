@@ -49,6 +49,10 @@ jobs:
       - name: Name and check the APK
         run: |
           VERSION=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
+          if [[ "$GITHUB_REF" == refs/tags/v* && "$GITHUB_REF_NAME" != "v$VERSION" ]]; then
+            echo "Tag $GITHUB_REF_NAME does not match versionName $VERSION in app/build.gradle.kts" >&2
+            exit 1
+          fi
           mkdir -p out
           cp app/build/outputs/apk/release/app-release.apk "out/CHASM.v$VERSION.apk"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
