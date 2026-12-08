@@ -27,7 +27,7 @@ it: an APK signed with a different key can't install over an existing CHASM.
 4. The workflow checks that the tag matches `versionName`, builds the signed
    `CHASM.v<versionName>.apk`, verifies its certificate, uploads it as a build artifact, and publishes
    a GitHub Release with the APK attached. No manual APK upload is needed.
-5. Every installed CHASM checks `Gabqoder/chasm`'s latest release shortly after launch; a higher
+5. Every installed CHASM checks `gabcodes19-qpp/chasm`'s latest release shortly after launch; a higher
    `v<versionName>` is offered in the update sheet and installs because it is signed with this key.
 
 A `workflow_dispatch` run builds and uploads the signed APK as an artifact without publishing a

@@ -309,7 +309,7 @@ class UpdateCenter internal constructor(
     }
 
     companion object {
-        const val REPOSITORY = "Gabqoder/chasm"
+        const val REPOSITORY = "gabcodes19-qpp/chasm"
         const val LATEST_URL = "https://api.github.com/repos/$REPOSITORY/releases/latest"
         const val RELEASES_PAGE = "https://github.com/$REPOSITORY/releases/latest"
 

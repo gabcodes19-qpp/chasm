@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.1] - 2026-12-08
+
+### Changed
+- CHASM has moved to `gabcodes19-qpp/chasm`: the update check, the release page and every download link point there now, so the edition after this one finds its way to the phone. The app, its signing key and its version scheme are unchanged.
+
 ## [3.5.0] - 2026-12-08
 
 ### Added

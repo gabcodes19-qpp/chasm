@@ -6,8 +6,8 @@ Built around the sound. Unlike anything you've used.
 </p>
 
 <p align="center">
-  <a href="https://github.com/Gabqoder/chasm/releases/latest"><img alt="Download the APK" src="https://img.shields.io/badge/Download-APK-ffffff?style=for-the-badge&labelColor=000000" /></a>
-  <a href="https://github.com/Gabqoder/chasm/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Gabqoder/chasm?style=for-the-badge&labelColor=000000&color=ffffff" /></a>
+  <a href="https://github.com/gabcodes19-qpp/chasm/releases/latest"><img alt="Download the APK" src="https://img.shields.io/badge/Download-APK-ffffff?style=for-the-badge&labelColor=000000" /></a>
+  <a href="https://github.com/gabcodes19-qpp/chasm/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/gabcodes19-qpp/chasm?style=for-the-badge&labelColor=000000&color=ffffff" /></a>
   <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-ffffff?style=for-the-badge&labelColor=000000" /></a>
   <img alt="Android 10 or later" src="https://img.shields.io/badge/Android-10%2B-ffffff?style=for-the-badge&labelColor=000000" />
 </p>
@@ -30,11 +30,11 @@ CHASM is made the way a fine watch is made: every part considered, nothing there
 
 It plays all of YouTube Music and your own files through an audio path that reports exactly what it measured, in an interface no other music app looks or moves like.
 
-<p align="center"><a href="https://github.com/Gabqoder/chasm/releases/latest">Releases</a></p>
+<p align="center"><a href="https://github.com/gabcodes19-qpp/chasm/releases/latest">Releases</a></p>
 
 ## Download
 
-1. Download the newest **CHASM APK** from the [latest release](https://github.com/Gabqoder/chasm/releases/latest).
+1. Download the newest **CHASM APK** from the [latest release](https://github.com/gabcodes19-qpp/chasm/releases/latest).
 2. Open it on your phone. Android asks once to allow installs from your browser or file manager.
 3. Open CHASM and press play.
 
