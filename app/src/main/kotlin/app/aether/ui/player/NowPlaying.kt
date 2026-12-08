@@ -89,14 +89,12 @@ import app.aether.core.designsystem.theme.Motion
 import app.aether.core.designsystem.theme.Sans
 import app.aether.core.designsystem.theme.Space
 import app.aether.core.designsystem.theme.Type
-import app.aether.core.designsystem.theme.retained
 import app.aether.core.model.songCount
 import app.aether.core.model.HeardFormat
 import app.aether.core.model.Lyrics
 import app.aether.core.model.Outcome
 import app.aether.core.model.PlaybackState
 import app.aether.core.model.PlaybackStatus
-import app.aether.core.model.RepeatMode
 import app.aether.core.model.Track
 import app.aether.ui.LocalActions
 import app.aether.ui.Route
@@ -118,18 +116,11 @@ import app.aether.ui.PrintPx
 import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import app.aether.core.designsystem.component.ClockDial
-import app.aether.core.designsystem.component.Icon
-import app.aether.core.designsystem.glass.liquidTouch
-import app.aether.core.designsystem.glass.rememberLiquidState
-import app.aether.core.designsystem.glass.translucent
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.drawscope.scale
@@ -140,9 +131,6 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.runtime.State
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
-import kotlin.math.PI
-import kotlin.math.acos
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -464,30 +452,20 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
                }
                // Its foot (the dial, the ring and the keys either side), where it stands, the same way.
                Box(Modifier.fillMaxSize().bloom(window, player)) {
-                ClockDial(
-                    position = dialPosition,
-                    durationMs = state.durationMs,
-                    playing = state.isPlaying,
-                    onSeek = { actions.playback.seekTo(it) },
-                    onScrubbing = { scrubbing = it },
-                    running = !lyricsUp && shown,
-                    window = { automixWindow.value?.let { it.start to it.end } },
-                    modifier = Modifier.at(stage.dial),
-                )
-                // Over the dial, so its keys always take the touch where the two meet.
-                RingControls(
-                    stage = stage,
+                TheWorld(
                     state = state,
+                    position = dialPosition,
                     liked = liked,
                     hasLyrics = !playingVideo && lyrics is Load.Ready && lyrics.value != null,
+                    onScrubbing = { scrubbing = it },
                     onLike = { scope.launch { container.library.setLiked(track, !liked) } },
                     onLyrics = { if (playingVideo) actions.keep.note("Videos play without lyrics") else lyricsPane.show() },
                     onQueue = { queueSheet.show() },
                     onMore = { actions.openMenu(track) },
-                    pullUp = Modifier.dragsOpen(queueSheet),
+                    running = !lyricsUp && shown,
+                    window = { automixWindow.value?.let { it.start to it.end } },
+                    modifier = Modifier.at(stage.world),
                 )
-                GlassCircle(Glyph.Previous, "Previous", { haptics.strong(); actions.playback.previous() }, Modifier.at(stage.previous), size = stage.key, iconSize = 19.dp, backdrop = null)
-                GlassCircle(Glyph.Next, "Next", { haptics.strong(); actions.playback.next() }, Modifier.at(stage.next), size = stage.key, iconSize = 19.dp, backdrop = null)
                }
                if (window != null) {
                    val place = with(density) { Rect(printSpot.x.toPx(), printSpot.y.toPx(), (printSpot.x + printSpot.w).toPx(), (printSpot.y + printSpot.h).toPx()) }
@@ -538,22 +516,14 @@ private class Stage(w: Dp, h: Dp, top: Dp, bottom: Dp) {
     val heading = Spot(edge + 108.dp, top + 2.dp, w - (edge + 108.dp) * 2, 52.dp)
     val grabber = Spot(w / 2 - 36.dp, top + 2.dp, 72.dp, 16.dp)
     private val radius = minOf((w - edge * 2) / 2, h * 0.2f)
-    val dial = Spot(w / 2 - radius - 14.dp, h - bottom - radius - 20.dp, (radius + 14.dp) * 2, radius + 20.dp)
     private val pivotY = h - bottom - 6.dp
-    val key = 52.dp
-    val previous = Spot(w / 2 - radius * 0.47f - key / 2, pivotY - 36.dp - key / 2, key, key)
-    val next = Spot(w / 2 + radius * 0.47f - key / 2, pivotY - 36.dp - key / 2, key, key)
 
-    /** The housing round the dial: a band just outside its marks, as far round as the screen allows. */
-    val ringInner = radius + 18.dp
-    val ringOuter = radius + 66.dp
+    /** The World's outer ring: the globe, its labels, its ticks and the keys that float above it. */
+    val ringOuter = radius + 76.dp
 
-    /** Where the band starts above the horizontal, either side (radians): its ends stay 10 dp in from the screen's. */
-    val ringReach = acos(((w / 2 - 10.dp) / ringOuter).coerceIn(0f, 0.97f)).coerceAtLeast(0.3f)
-
-    /** The housing's box: the screen's width, from just above the band down to the dial's pivot. */
-    val ring = Spot(0.dp, pivotY - ringOuter - 10.dp, w, ringOuter + 10.dp)
-    val song = Spot(edge, ring.y + 10.dp - 8.dp - 96.dp, w - edge * 2, 96.dp)
+    /** The World's box: the screen's width, from just above its floating keys down to its pivot. */
+    val world = Spot(0.dp, pivotY - ringOuter - 10.dp, w, ringOuter + 10.dp)
+    val song = Spot(edge, world.y + 10.dp - 8.dp - 96.dp, w - edge * 2, 96.dp)
 
     /** A song's film goes in rings round the dial's own centre: gone by the song's name, whole 200 dp further out. */
     private val filmGone = pivotY - song.y - 8.dp
@@ -678,116 +648,6 @@ private fun Drift(modifier: Modifier = Modifier, moving: Boolean = true, content
                 velocity = 28.dp,
             ),
         ) { content() }
-    }
-}
-
-/** One key on the housing. */
-private class RingKey(val glyph: Glyph, val label: String, val on: Boolean = false, val dim: Boolean = false, val primary: Boolean = false, val onClick: () -> Unit)
-
-/**
- * Every control but the transport, set round the dial on a housing like its own: two hairline arcs
- * just outside the marks, a hairline between each key as the dial has between its marks, and no
- * glass. Shuffle, like, the words, play, what's next, repeat, more, left to right over the top;
- * play at the crown in a faintly lit segment. A key that's on is white with a point of light
- * beneath it. Pull up on any key for what's next.
- */
-@Composable
-private fun RingControls(
-    stage: Stage,
-    state: PlaybackState,
-    liked: Boolean,
-    hasLyrics: Boolean,
-    onLike: () -> Unit,
-    onLyrics: () -> Unit,
-    onQueue: () -> Unit,
-    onMore: () -> Unit,
-    pullUp: Modifier,
-) {
-    val actions = LocalActions.current
-    val playing = state.isPlaying || state.status == PlaybackStatus.BUFFERING || state.status == PlaybackStatus.LOADING
-    val keys = listOf(
-        RingKey(Glyph.Shuffle, if (state.shuffle) "Shuffle on" else "Shuffle off", on = state.shuffle) { actions.playback.setShuffle(!state.shuffle) },
-        RingKey(if (liked) Glyph.HeartFilled else Glyph.Heart, if (liked) "Liked" else "Like", on = liked, onClick = onLike),
-        RingKey(Glyph.Lyrics, "Lyrics", dim = !hasLyrics, onClick = onLyrics),
-        RingKey(if (playing) Glyph.Pause else Glyph.Play, if (playing) "Pause" else "Play", primary = true) { actions.playback.toggle() },
-        RingKey(Glyph.Queue, "Up next", onClick = onQueue),
-        RingKey(
-            if (state.repeat == RepeatMode.ONE) Glyph.RepeatOne else Glyph.Repeat,
-            when (state.repeat) { RepeatMode.OFF -> "Repeat off"; RepeatMode.ALL -> "Repeat all"; RepeatMode.ONE -> "Repeat one" },
-            on = state.repeat != RepeatMode.OFF,
-        ) { actions.playback.cycleRepeat() },
-        RingKey(Glyph.More, "More", onClick = onMore),
-    )
-    val reach = stage.ringReach
-    val slot = (PI.toFloat() - 2f * reach) / keys.size
-    // Angles are measured from the right, upward, as on a dial; key i is centred at this one.
-    fun angleOf(i: Int) = PI.toFloat() - reach - (i + 0.5f) * slot
-    Box(Modifier.at(stage.ring)) {
-        // The housing never moves: a picture of itself, kept.
-        Canvas(Modifier.fillMaxSize().retained()) {
-            val c = Offset(size.width / 2f, size.height)
-            val ri = stage.ringInner.toPx()
-            val ro = stage.ringOuter.toPx()
-            val startDeg = -(180f - reach * 180f / PI.toFloat())
-            val sweepDeg = 180f - 2f * reach * 180f / PI.toFloat()
-            // The crown's segment, faintly lit, under play.
-            val p = keys.indexOfFirst { it.primary }
-            if (p >= 0) {
-                val a0 = PI.toFloat() - reach - p * slot
-                val a1 = a0 - slot
-                val segment = Path().apply {
-                    arcTo(Rect(c, ro), -a0 * 180f / PI.toFloat(), (a0 - a1) * 180f / PI.toFloat(), forceMoveTo = true)
-                    arcTo(Rect(c, ri), -a1 * 180f / PI.toFloat(), -(a0 - a1) * 180f / PI.toFloat(), forceMoveTo = false)
-                    close()
-                }
-                drawPath(segment, Ink.White.copy(alpha = 0.06f))
-                drawArc(Ink.White.copy(alpha = 0.5f), -a0 * 180f / PI.toFloat(), (a0 - a1) * 180f / PI.toFloat(), false, Offset(c.x - ro, c.y - ro), Size(ro * 2, ro * 2), style = Stroke(1.4.dp.toPx()))
-            }
-            drawArc(Ink.White.copy(alpha = 0.16f), startDeg, sweepDeg, false, Offset(c.x - ro, c.y - ro), Size(ro * 2, ro * 2), style = Stroke(0.8.dp.toPx()))
-            drawArc(Ink.White.copy(alpha = 0.11f), startDeg, sweepDeg, false, Offset(c.x - ri, c.y - ri), Size(ri * 2, ri * 2), style = Stroke(0.8.dp.toPx()))
-            // A hairline between each key, and at either end, like the dial's marks.
-            for (b in 0..keys.size) {
-                val a = PI.toFloat() - reach - b * slot
-                val dir = Offset(cos(a), -sin(a))
-                val end = b == 0 || b == keys.size
-                val inset = if (end) 0f else 7.dp.toPx()
-                drawLine(Ink.White.copy(alpha = if (end) 0.24f else 0.17f), c + dir * (ri + inset), c + dir * (ro - inset), strokeWidth = 0.8.dp.toPx())
-            }
-            // A point of light under each key that's on.
-            keys.forEachIndexed { i, k ->
-                if (k.on) {
-                    val a = angleOf(i)
-                    drawCircle(Ink.White, radius = 1.6.dp.toPx(), center = c + Offset(cos(a), -sin(a)) * (ri + 7.dp.toPx()))
-                }
-            }
-        }
-        val mid = (stage.ringInner + stage.ringOuter) / 2
-        keys.forEachIndexed { i, k ->
-            val a = angleOf(i)
-            Box(
-                Modifier
-                    .offset(
-                        x = stage.ring.w / 2 + mid * cos(a) - 24.dp,
-                        y = stage.ring.h - mid * sin(a) - 24.dp,
-                    )
-                    .size(48.dp)
-                    .semantics { role = Role.Button; contentDescription = k.label }
-                    .clip(CircleShape)
-                    .then(pullUp)
-                    .quietClick(k.onClick),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    k.glyph,
-                    size = if (k.primary) 24.dp else 19.dp,
-                    color = when {
-                        k.primary || k.on -> Ink.White
-                        k.dim -> Ink.Dim
-                        else -> Ink.White.copy(alpha = 0.78f)
-                    },
-                )
-            }
-        }
     }
 }
 
