@@ -56,7 +56,7 @@ internal object Releases {
         val page = o.str("html_url")?.takeIf { it.startsWith("https://github.com/") } ?: return null
         val assets = (o["assets"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
             .filter { it.str("name")?.endsWith(".apk", ignoreCase = true) == true }
-        // The release's app is named for AETHER (`AETHER.v1.apk`, docs/releasing.md); any one APK otherwise.
+        // The release's app is named for CHASM (`CHASM.v1.apk`, docs/releasing.md); any one APK otherwise.
         val asset = assets.firstOrNull { it.str("name")?.startsWith("CHASM", ignoreCase = true) == true } ?: assets.singleOrNull()
         val apk = asset?.let { a ->
             val url = a.str("browser_download_url")?.takeIf { it.startsWith("https://github.com/") } ?: return@let null
