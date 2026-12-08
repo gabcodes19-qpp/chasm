@@ -1,11 +1,21 @@
 # Changelog
 
-All notable changes to AETHER will be documented in this file.
+All notable changes to CHASM will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [3.2.0] - 2026-12-08
+
+The first CHASM release: AETHER 3.1.0, rebranded.
+
+### Changed
+- The app is CHASM. The launcher name, the boot film's wordmark, the welcome, the colophon and every user-facing mention say CHASM; the intro is otherwise unchanged.
+- The Android package is `official.chasm.player`, so CHASM installs beside AETHER rather than over it.
+- Settings › About credits the developer as `Dev · Gab`.
+- Updates now come from `Gabqoder/chasm`'s GitHub releases, checked after launch and signed with the CHASM release key.
 
 ## [3.1.0] - 2026-11-25
 

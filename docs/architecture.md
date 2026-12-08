@@ -91,15 +91,15 @@ gives the listener. Lossless comes from where the listener has the right to it:
   is an explicit opt-in, and only when signed in.
 - LastWave's Last.fm scrobbling and Discord presence aren't taken unless asked for.
 - Artist and album art ask Apple only with the listener's setting on (on by default, Settings, "Artist
-  and album art"), sending the artist's name and the album's title and nothing else, under AETHER's own client name. Its answers are kept on
+  and album art"), sending the artist's name and the album's title and nothing else, under CHASM's own client name. Its answers are kept on
   the phone. Timed lyrics are the same, with the lyrics libraries (LRCLIB, lrc.red, BiniLyrics,
   BetterLyrics, LyricsPlus, Unison, KuGou), each sent a song's title, artist, album and length and
   nothing else, each one switchable in Settings. Romanisation is worked out on the phone; nothing is sent.
 - Bringing a playlist in by its link asks for that one public page (Spotify's embed page, Apple
-  Music's playlist page) under AETHER's own client name, and only when the listener pastes the link.
+  Music's playlist page) under CHASM's own client name, and only when the listener pastes the link.
   Its songs are then looked for on YouTube Music as any search is. Files are read on the phone.
-- AETHER's own updates: when it opens (release builds; Settings, "Look for updates"), GitHub's API is
-  asked for the newest release of `GHOSTxASR/AETHER`, at most every six hours, with nothing about the
+- CHASM's own updates: when it opens (release builds; Settings, "Look for updates"), GitHub's API is
+  asked for the newest release of `Gabqoder/chasm`, at most every six hours, with nothing about the
   listener. A release is installed only when the listener asks, after its SHA-256 matches GitHub's and
   Android confirms it's this app, newer, signed with the same key.
 
