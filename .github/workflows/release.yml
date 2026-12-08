@@ -75,6 +75,13 @@ jobs:
           {
             echo "**CHASM ${TAG#v}** — a new edition of Chasm."
             echo
+            # The changelog's own section for this version, so the update sheet has its highlights.
+            awk -v ver="${TAG#v}" '
+              index($0, "## [" ver "]") == 1 { inside = 1; next }
+              inside && /^## \[/ { exit }
+              inside { print }
+            ' CHANGELOG.md
+            echo
             echo "Signed with the Chasm release key. Installs over any earlier Chasm release."
             echo
             echo "Full changelog: https://github.com/${GITHUB_REPOSITORY}/commits/${TAG}"
