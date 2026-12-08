@@ -28,7 +28,7 @@ jobs:
       - name: Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: "platforms;android-37"
+          packages: "platforms;android-37.0"
 
       - name: Decode the signing key
         env:
