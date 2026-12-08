@@ -436,7 +436,13 @@ voice model open-unmix's UMX-HQ vocals (MIT), both as BitChord quantised them; O
   own words first: an `.lrc` of the same name beside it, in a folder the listener lets AETHER read
   (Android's document tree; Android shows no app another's text files otherwise), then the words in the
   file's own tags (FLAC and Ogg comments, ID3's SYLT and USLT, M4A's `©lyr`), read from its first 6 MB.
-  A kept song offline reads the words it was kept with.
+  A kept song offline reads the words it was kept with. Found words are kept in the app's own files
+  (`files/lyrics`), not its cache, for years rather than a month; the lyrics view says when they're the
+  phone's own, and shares the line being sung as a card (`CardContent.Lyric`, the song card's metal).
+  The line being sung also takes the artist's place in the media notification
+  (`LockscreenLyrics`, read by `PlaybackService`'s notification provider and redrawn as it changes), which
+  is what Android shows on the lockscreen and repeats on the always-on display; Android gives no app a
+  surface of its own there.
 - **Updates** (`app/update`, PODIUM's D-99): see §6. The sheet is a `DragSheet` of the Pane glass;
   install through a `PackageInstaller` session, its result through `UpdateInstallReceiver`. Test builds
   look only when asked (`--es aether.preview update` checks as if this were 0.0.1).

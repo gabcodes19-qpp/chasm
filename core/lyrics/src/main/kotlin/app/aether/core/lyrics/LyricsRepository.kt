@@ -25,7 +25,8 @@ class LyricsRepository(
     private val cache: LyricsCache,
     private val consent: () -> Boolean,
     private val now: () -> Long = System::currentTimeMillis,
-    private val foundTtlMs: Long = 30L * 24 * 60 * 60 * 1000,
+    // Words found once stay on the phone: a downloaded song must have them offline years later.
+    private val foundTtlMs: Long = 10L * 365 * 24 * 60 * 60 * 1000,
     private val missTtlMs: Long = 3L * 24 * 60 * 60 * 1000,
 ) {
     val attribution: LyricsAttribution get() = provider.attribution
@@ -37,7 +38,7 @@ class LyricsRepository(
         val key = keyOf(request)
         cache.read(key)?.let { entry ->
             if (now() - entry.storedAt < (if (entry.lyrics != null) foundTtlMs else missTtlMs)) {
-                return entry.lyrics?.let { LyricsResult.Found(shown(it, request), entry.credit ?: provider.attribution) } ?: LyricsResult.NotFound
+                return entry.lyrics?.let { LyricsResult.Found(shown(it, request), entry.credit ?: provider.attribution, cached = true) } ?: LyricsResult.NotFound
             }
         }
         if (!consent()) return LyricsResult.NeedsConsent
@@ -116,8 +117,9 @@ class InMemoryLyricsCache : LyricsCache {
 }
 
 /**
- * Answers kept as small JSON files in the app's cache directory (the system may clear it; that only
- * costs a request). Recently used entries also stay in memory. At most [maxEntries] files.
+ * Answers kept as small JSON files in the app's own files directory (not the cache, which the system
+ * may clear: a kept song's words are wanted offline years later). Recently used entries also stay in
+ * memory. At most [maxEntries] files.
  */
 class FileLyricsCache(private val directory: File, private val maxEntries: Int = 500) : LyricsCache {
 

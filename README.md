@@ -70,7 +70,7 @@ Needs Android 10 or later. Every release is signed with the same key, so new ver
 
 **Covers that move.** Where an album has a film, the cover gives way to it in full colour, fading along an arc that follows the dial. On a slow connection, the cover simply stays.
 
-**Metal you can send.** Your listening engraved on a black or brushed silver charge card, and any song on a card of its own, exported at story size.
+**Metal you can send.** Your listening engraved on a black or brushed silver charge card, any song on a card of its own, or the line being sung in that moment, with its cover and credit. Exported at story size.
 
 **A song going into the phone.** Keep a song and its cover lifts off, carries to the foot of the screen and sinks in, and the whole display ripples as it lands.
 
@@ -78,7 +78,7 @@ Needs Android 10 or later. Every release is signed with the same key, so new ver
 
 **And out to the TV.** Cast to any TV or speaker with Google Cast on your Wi-Fi and the music leaves through the top of the screen on the same wave. The phone stays the source: your queue, your volume keys, and one touch brings it back where the TV had got to.
 
-**Lyrics, three ways.** From seven libraries at once, word by word where one has it: a page that's sung, each word lighting as it's sung and a held note glowing; words as a night sky of constellations; or the entire song written as one unbroken line. Korean, Chinese and Japanese come in Latin letters too, worked out on the phone.
+**Lyrics, three ways.** From seven libraries at once, word by word where one has it: a page that's sung, each word lighting as it's sung and a held note glowing; words as a night sky of constellations; or the entire song written as one unbroken line. Korean, Chinese and Japanese come in Latin letters too, worked out on the phone. Words stay on the phone once found, so kept songs read offline; a library's timing can be nudged; and the line being sung takes the artist's place on the lockscreen and the always-on display.
 
 **A portrait of how you listen.** Your most played artists as a deck to throw aside, your day as a dial, your genres and habits, all worked out on the phone and shown to nobody else.
 

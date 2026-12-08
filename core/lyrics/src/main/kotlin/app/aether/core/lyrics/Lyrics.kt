@@ -83,7 +83,8 @@ data class LyricsRequest(
 
 /** The answer the screen shows. */
 sealed interface LyricsResult {
-    data class Found(val lyrics: Lyrics, val provider: LyricsAttribution) : LyricsResult
+    /** [cached] is true when these words came from the phone's own copy, not a fresh answer. */
+    data class Found(val lyrics: Lyrics, val provider: LyricsAttribution, val cached: Boolean = false) : LyricsResult
 
     /** Nothing confident enough: better no lyrics than another song's. */
     data object NotFound : LyricsResult

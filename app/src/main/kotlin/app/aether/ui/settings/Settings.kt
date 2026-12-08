@@ -103,6 +103,8 @@ fun SettingsScreen() {
     val artwork by settings.artwork.collectAsStateWithLifecycle()
     val simpleGlass by settings.simpleGlass.collectAsStateWithLifecycle()
     val timedLyrics by settings.timedLyrics.collectAsStateWithLifecycle()
+    val lockLyrics by settings.lockLyrics.collectAsStateWithLifecycle()
+    val lyricsOffset by settings.lyricsOffset.collectAsStateWithLifecycle()
     val artistArt by settings.artistArt.collectAsStateWithLifecycle()
     val lyricsStyle by settings.lyricsStyle.collectAsStateWithLifecycle()
     val crossfade by settings.crossfade.collectAsStateWithLifecycle()
@@ -294,6 +296,18 @@ fun SettingsScreen() {
                     "Words in time with the song, word by word where a library has them, from the lyrics libraries below. They're asked together and the best answer is kept; asking sends a song's title, artist, album and length, nothing else. Off, the music service's own words are shown.",
                     timedLyrics,
                 ) { settings.setTimedLyrics(!timedLyrics) }
+                Toggle(
+                    "Words on the lockscreen",
+                    "While a song with timed words plays, the line being sung takes the artist's place in the phone's media player: on the lockscreen, and on the always-on display where the phone repeats it. Android gives an app no surface of its own there; this is the player's. Off, it shows the artist as usual.",
+                    lockLyrics,
+                ) { settings.setLockLyrics(!lockLyrics) }
+                Choice(
+                    title = "Words timing",
+                    detail = "A library's timings can run a beat early or late against the recording. Nudge every song's words to sit with what you hear; it applies to the lyrics view and the lockscreen, which both follow it, and tapping a line in Verse seeks with the nudge accounted for.",
+                    options = listOf("-1s", "-0.5s", "In time", "+0.5s", "+1s"),
+                    selected = ((lyricsOffset + 1_000) / 500).coerceIn(0, 4),
+                    onSelect = { settings.setLyricsOffset((it - 2) * 500) },
+                )
                 if (timedLyrics) {
                     Column(Modifier.fillMaxWidth().padding(bottom = 18.dp)) {
                         Txt("Libraries", Type.Label, color = Ink.Grey, upper = true)

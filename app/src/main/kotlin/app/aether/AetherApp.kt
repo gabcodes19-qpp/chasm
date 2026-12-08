@@ -76,6 +76,20 @@ import kotlinx.coroutines.launch
 import app.aether.update.UpdateCenter
 import app.aether.transfer.Transfer
 
+/**
+ * Where found words live between runs: the app's own files, not the cache Android may clear when the
+ * phone needs room. What an earlier version left in the cache is brought over once.
+ */
+private fun lyricsFolder(app: Application): File {
+    val folder = File(app.filesDir, "lyrics")
+    if (folder.listFiles().isNullOrEmpty()) {
+        File(app.cacheDir, "lyrics").takeIf { it.isDirectory }?.let { old ->
+            runCatching { old.copyRecursively(folder, overwrite = true) }
+        }
+    }
+    return folder
+}
+
 /** Everything the app is made of, built once. Screens reach it through `LocalContainer`. */
 class Container(app: Application) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -274,7 +288,7 @@ class Container(app: Application) {
      */
     val lyrics = LyricsRepository(
         provider = LyricsChain({ libraries.filter { it.id !in settings.lyricsSourcesOff.value } }),
-        cache = FileLyricsCache(File(app.cacheDir, "lyrics")),
+        cache = FileLyricsCache(lyricsFolder(app)),
         consent = { settings.timedLyrics.value },
     )
 
@@ -293,6 +307,8 @@ class AetherApp : Application(), PlaybackEnvironment, SingletonImageLoader.Facto
         keepCoversOffline()
         container.playlistSync.start()
         container.accountPlaylists.start()
+        // The line being sung, for the lockscreen and the always-on display's media player.
+        LyricsOnLock(container).start()
         // Casting: the TVs on this Wi-Fi can be listed from the first screen, and AETHER's own receiver is
         // kept told what's playing.
         app.aether.player.cast.CastController.ensureStarted(this)

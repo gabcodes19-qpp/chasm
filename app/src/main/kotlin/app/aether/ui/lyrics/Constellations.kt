@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -86,6 +87,8 @@ import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
 import app.aether.core.designsystem.component.GlassPill
+import app.aether.core.designsystem.component.Glyph
+import app.aether.ui.LocalActions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -113,15 +116,19 @@ private fun rememberWords(track: Track): Words {
 @Composable
 fun LyricsStage(track: Track, pane: DragState, following: androidx.compose.runtime.MutableState<Boolean> = remember { androidx.compose.runtime.mutableStateOf(true) }) {
     val container = LocalContainer.current
+    val actions = LocalActions.current
     val words = rememberWords(track)
     val position = container.playback.position.collectAsStateWithLifecycle()
     val playback by container.playback.state.collectAsStateWithLifecycle()
     val style by container.settings.lyricsStyle.collectAsStateWithLifecycle()
     val romanise by container.settings.romanise.collectAsStateWithLifecycle()
     val latinFirst by container.settings.latinFirst.collectAsStateWithLifecycle()
+    // A library whose timings sit a beat off the recording can be nudged in Settings.
+    val offset by container.settings.lyricsOffset.collectAsStateWithLifecycle()
+    val shifted = remember(position, offset) { derivedStateOf { position.value + offset } }
     val asLine = style == 1
     val asVerse = style == 2
-    val positionNow = remember(container) { { container.playback.positionNow() } }
+    val positionNow = remember(container, offset) { { container.playback.positionNow() + offset } }
     // Each line in Latin letters, worked out on the phone, off the main thread; null where a line needs none.
     val timedLines = (words as? Words.Timed)?.lines
     // Started afresh with each song, so a new song's lines never wear the last one's letters, even for a frame.
@@ -151,7 +158,7 @@ fun LyricsStage(track: Track, pane: DragState, following: androidx.compose.runti
                         shownGlosses,
                         positionNow,
                         playback.isPlaying,
-                        onSeek = { container.playback.seekTo(it) },
+                        onSeek = { container.playback.seekTo((it - offset).coerceAtLeast(0)) },
                         onFollowing = { following.value = it },
                         latinFirst = latinFirst,
                         modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBarsIgnoringVisibility).padding(top = 44.dp),
@@ -160,7 +167,7 @@ fun LyricsStage(track: Track, pane: DragState, following: androidx.compose.runti
                     Box(Modifier.fillMaxWidth().height(170.dp).align(Alignment.TopCenter).background(Brush.verticalGradient(0.45f to Ink.Black, 1f to Color.Transparent)))
                     Box(Modifier.fillMaxWidth().height(150.dp).align(Alignment.BottomCenter).background(Brush.verticalGradient(0f to Color.Transparent, 0.6f to Ink.Black)))
                 }
-                else -> Constellations(words.lines, if (shownGlosses.isEmpty()) null else Romaniser.japanese(words.lines.map { it.text }), position, playback.isPlaying, Modifier.fillMaxSize())
+                else -> Constellations(words.lines, if (shownGlosses.isEmpty()) null else Romaniser.japanese(words.lines.map { it.text }), shifted, playback.isPlaying, Modifier.fillMaxSize())
             }
             is Words.Untimed -> {
                 // Words with no times are a page read by hand: it scrolls before the pane goes.
@@ -191,18 +198,39 @@ fun LyricsStage(track: Track, pane: DragState, following: androidx.compose.runti
                 modifier = Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.statusBarsIgnoringVisibility).padding(top = 12.dp, end = 16.dp),
             )
         }
+        // The line being heard, made into a card: the words as they're sung, with the song's cover,
+        // its name and where the words came from. Off the phone only when the listener sends it.
+        val shareLine: (() -> String?)? = when (val w = words) {
+            is Words.Timed -> ({ lyricMoment(w.lines, container.playback.positionNow() + offset)?.text?.takeIf { it.isNotBlank() } })
+            is Words.Untimed -> ({ w.lines.firstOrNull { it.isNotBlank() } })
+            else -> null
+        }
+        val shareCredit = when (val w = words) {
+            is Words.Timed -> w.credit
+            is Words.Untimed -> w.credit
+            else -> ""
+        }
+        if (shareLine != null) {
+            GlassPill(
+                "Share line",
+                icon = Glyph.Share,
+                onClick = { shareLine()?.let { actions.card.openLyric(track, it, shareCredit) } },
+                small = true,
+                modifier = Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility).padding(bottom = 52.dp),
+            )
+        }
         val credit = when (words) {
             is Words.Timed -> "Words: ${words.credit}" + when {
                 words.estimated -> "  ·  timed by CHASM"
                 words.lines.any { it.words.isNotEmpty() } -> "  ·  word by word"
                 else -> ""
-            }
-            is Words.Untimed -> "Words: ${words.credit}"
+            } + if (words.onPhone && shareCredit != "This phone" && shareCredit != "Kept with the song") "  ·  on this phone" else ""
+            is Words.Untimed -> "Words: ${words.credit}" + if (words.onPhone && shareCredit != "This phone" && shareCredit != "Kept with the song") "  ·  on this phone" else ""
             Words.Instrumental -> if (asLine) "Instrumental" else null
             else -> null
         }
         if (credit != null) {
-            Txt(credit, Type.Label, color = Ink.Dim, upper = true, modifier = Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility).padding(bottom = 18.dp))
+            Txt(credit, Type.Label, color = Ink.Dim, upper = true, maxLines = 1, modifier = Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility).padding(horizontal = 24.dp, vertical = 18.dp))
         }
     }
 }

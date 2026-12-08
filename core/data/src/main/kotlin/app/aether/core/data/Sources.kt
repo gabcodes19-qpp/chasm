@@ -254,6 +254,27 @@ class Settings(context: Context) {
     private val _timedLyrics = flag(TIMED_LYRICS, true)
     val timedLyrics: StateFlow<Boolean> = _timedLyrics.asStateFlow()
 
+    private val _lockLyrics = flag(LOCK_LYRICS, true)
+    /**
+     * The line being sung takes the artist's place in the system's media player, and so on the
+     * lockscreen. Android doesn't let apps draw on the always-on display itself; this is the surface
+     * it gives a player. On until the listener asks it off.
+     */
+    val lockLyrics: StateFlow<Boolean> = _lockLyrics.asStateFlow()
+    fun setLockLyrics(on: Boolean) = set(LOCK_LYRICS, on, _lockLyrics)
+
+    private val _lyricsOffset = MutableStateFlow(prefs.getInt(LYRICS_OFFSET, 0))
+    /**
+     * Words a little early (negative) or late (positive), in milliseconds, for the libraries whose
+     * timings sit a beat off the recording. Applied wherever the words follow the song.
+     */
+    val lyricsOffset: StateFlow<Int> = _lyricsOffset.asStateFlow()
+    fun setLyricsOffset(ms: Int) {
+        val next = ms.coerceIn(-1_000, 1_000)
+        prefs.edit().putInt(LYRICS_OFFSET, next).apply()
+        _lyricsOffset.value = next
+    }
+
     private val _lyricsSourcesOff = MutableStateFlow(prefs.getStringSet(LYRICS_SOURCES_OFF, emptySet()).orEmpty().toSet())
 
     /** The lyrics libraries the listener has turned off, by their ids. */
@@ -474,6 +495,8 @@ class Settings(context: Context) {
         const val EFFICIENT = "efficient"
         const val SIMPLE_GLASS = "simple_glass"
         const val TIMED_LYRICS = "timed_lyrics"
+        const val LOCK_LYRICS = "lock_lyrics"
+        const val LYRICS_OFFSET = "lyrics_offset"
         const val ARTIST_ART = "artist_art"
         const val ADDONS = "addons"
         const val ADDON_CHOICES = "addon_choices"

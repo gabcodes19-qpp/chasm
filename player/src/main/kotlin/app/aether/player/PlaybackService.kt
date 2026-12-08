@@ -8,6 +8,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -252,13 +253,23 @@ class PlaybackService : MediaLibraryService() {
         )
         startAutomix()
         watchSleepTimer()
-        // The player's notification wears AETHER's mark in the status bar, not Media3's play symbol.
+        // The player's notification wears AETHER's mark in the status bar, not Media3's play symbol;
+        // while words are on, the line being sung stands where the artist would (the lockscreen and
+        // the always-on display show this notification, so that is where the words go).
         setMediaNotificationProvider(
-            androidx.media3.session.DefaultMediaNotificationProvider.Builder(this).build().apply { setSmallIcon(R.drawable.aether_mark) },
+            object : androidx.media3.session.DefaultMediaNotificationProvider(this@PlaybackService) {
+                override fun getNotificationContentText(metadata: MediaMetadata): CharSequence? {
+                    val sung = LockscreenLyrics.now
+                    if (sung != null && sung.title == metadata.title?.toString() && sung.artist == metadata.artist?.toString()) return sung.line
+                    return super.getNotificationContentText(metadata)
+                }
+            }.apply { setSmallIcon(R.drawable.aether_mark) },
         )
         session = MediaLibrarySession.Builder(this, SessionPlayer(player, cast), Callback())
             .apply { env.sessionActivity()?.let { setSessionActivity(it) } }
             .build()
+        // A new line, or none: the media notification is built again, quietly (it never alerts twice).
+        LockscreenLyrics.redraw = { scope.launch { if (session != null) triggerNotificationUpdate() } }
         publishWidget()
         CastController.ensureStarted(this)
         CastController.attach(cast)
@@ -390,6 +401,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        LockscreenLyrics.clear()
         output.stop()
         saveNow()
         widgetShown?.let { if (it.playing) { WidgetState.save(this, it.copy(playing = false)); env.widgetsChanged() } }
@@ -879,7 +891,7 @@ class PlaybackService : MediaLibraryService() {
             Futures.immediateFuture(
                 LibraryResult.ofItem(
                     MediaItem.Builder().setMediaId("root").setMediaMetadata(
-                        androidx.media3.common.MediaMetadata.Builder().setIsBrowsable(true).setIsPlayable(false).setTitle("AETHER").build(),
+                        androidx.media3.common.MediaMetadata.Builder().setIsBrowsable(true).setIsPlayable(false).setTitle("CHASM").build(),
                     ).build(),
                     params,
                 ),

@@ -70,6 +70,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -97,6 +98,7 @@ import app.aether.core.designsystem.theme.Glide
 import app.aether.core.designsystem.theme.Ink
 import app.aether.core.designsystem.theme.Sans
 import app.aether.core.designsystem.theme.Script
+import app.aether.core.designsystem.theme.Serif
 import app.aether.core.model.Artwork
 import app.aether.core.model.Track
 import app.aether.core.model.withoutEmoji
@@ -136,6 +138,8 @@ class SongFacts(val plays: Int, val rank: Int?, val first: String?, val holder: 
 sealed interface CardContent {
     class Profile(val data: CardData) : CardContent
     class Song(val track: Track, val facts: SongFacts) : CardContent
+    /** A line of a song's words, as it was being sung when the listener asked for it. */
+    class Lyric(val track: Track, val line: String, val credit: String) : CardContent
 }
 
 private fun factsOf(track: Track, history: List<Played>, holder: String?): SongFacts {
@@ -173,6 +177,9 @@ class CardExport(private val scope: CoroutineScope, private val settings: Settin
             show(CardContent.Song(track, withContext(Dispatchers.Default) { factsOf(track, history, settings.profileName.value) }))
         }
     }
+
+    /** The line the listener is hearing, on the card the player already makes for songs. */
+    fun openLyric(track: Track, line: String, credit: String) = show(CardContent.Lyric(track, line, credit))
 
     private fun show(card: CardContent) {
         silver = settings.nextCardSilver()
@@ -236,6 +243,7 @@ fun MetalCardOverlay(export: CardExport, onSaved: (String) -> Unit) {
             when (content) {
                 is CardContent.Profile -> content.data.faces.firstOrNull()?.picture?.url(PortraitPx)?.let { Pictures.fetch(context, it, PortraitPx) }
                 is CardContent.Song -> Pictures.fetch(context, content.track.artwork.url(CoverPx), CoverPx)
+                is CardContent.Lyric -> Pictures.fetch(context, content.track.artwork.url(CoverPx), CoverPx)
             }
         }
         delay(1_100)
@@ -308,6 +316,7 @@ fun MetalCardOverlay(export: CardExport, onSaved: (String) -> Unit) {
 private fun fileName(content: CardContent): String = when (content) {
     is CardContent.Profile -> "CHASM card"
     is CardContent.Song -> "CHASM " + content.track.title.replace(Regex("[^\\p{L}\\p{N} ]"), "").trim().take(40)
+    is CardContent.Lyric -> "CHASM line " + content.track.title.replace(Regex("[^\\p{L}\\p{N} ]"), "").trim().take(40)
 }
 
 /** How words are cut into each finish: bright on the black, dark on the silver, each with the edge the metal gives it. */
@@ -402,6 +411,7 @@ private fun CardCanvas(content: CardContent, silver: Boolean, light: () -> Pair<
             when (content) {
                 is CardContent.Profile -> ProfileFace(content.data, e)
                 is CardContent.Song -> SongFace(content.track, content.facts, e)
+                is CardContent.Lyric -> LyricFace(content.track, content.line, content.credit, e)
             }
         }
     }
@@ -591,6 +601,71 @@ private fun SongFace(track: Track, facts: SongFacts, e: Engraving) {
                 Caps(facts.holder.orEmpty(), e, 15f, Modifier.weight(1f), spacing = 0.16f)
                 Spacer(Modifier.width(14.dp))
                 Logo(e, 34f)
+            }
+        }
+    }
+}
+
+/**
+ * A line of the words, cut into the metal: the line reading as the song does, its cover in its own
+ * colour above it and its name and maker below.
+ */
+@Composable
+private fun LyricFace(track: Track, line: String, credit: String, e: Engraving) {
+    // The line sets itself: a short one can be large, a long one must still fit without losing its
+    // sense. A wide character (Chinese, Japanese, Korean) counts twice, as it takes twice the room.
+    val width = line.length + line.count { it.code in 0x2E80..0x9FFF || it.code in 0xAC00..0xD7AF }
+    val size = when {
+        width <= 28 -> 34f
+        width <= 48 -> 29f
+        width <= 76 -> 24f
+        width <= 112 -> 20f
+        else -> 17f
+    }
+    Column(Modifier.fillMaxSize()) {
+        // The cover in its own colour, going into the metal, which shows through it as it fades.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(216.dp)
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    drawRect(Brush.verticalGradient(0f to Color.Black, 0.5f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                },
+        ) { TreatedArtwork(track.artwork, ArtTreatment.Cover, Modifier.fillMaxSize(), sizeHintPx = CoverPx) }
+        Column(
+            Modifier.fillMaxWidth().weight(1f).padding(start = 28.dp, end = 28.dp, bottom = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Caps("The line", e, 7.5f, spacing = 0.32f, quiet = true)
+            Spacer(Modifier.height(12.dp))
+            BasicText(
+                line.withoutEmoji(),
+                Modifier.fillMaxWidth(),
+                style = TextStyle(
+                    brush = e.ink,
+                    fontFamily = Serif,
+                    fontStyle = FontStyle.Italic,
+                    fontSize = size.sp,
+                    lineHeight = (size * 1.32f).sp,
+                    shadow = e.edge,
+                    textAlign = TextAlign.Center,
+                ),
+                maxLines = 10,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.weight(1f))
+            Rule(e)
+            Spacer(Modifier.height(12.dp))
+            Caps(cleanTitle(track.title), e, 12f, spacing = 0.08f, align = TextAlign.Center, modifier = Modifier.fillMaxWidth(), lines = 2)
+            Spacer(Modifier.height(4.dp))
+            Caps(track.artistLine, e, 8.5f, spacing = 0.18f, weight = FontWeight.W500, quiet = true, align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(15.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                Caps("Words  ·  $credit", e, 6.5f, spacing = 0.18f, quiet = true, modifier = Modifier.weight(1f), lines = 1)
+                Spacer(Modifier.width(12.dp))
+                Logo(e, 28f)
             }
         }
     }

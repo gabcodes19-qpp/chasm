@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-08
+
+### Added
+- Words stay on the phone. Lyrics found once are kept in the app's own files, not in storage Android may clear, and are kept for years rather than a month; a song kept on the phone carries its words in the file. The lyrics view says when the words are the phone's own, and they read with no connection.
+- The line being sung on the lockscreen. Android gives an app no surface of its own on the lockscreen or the always-on display, so the line takes the artist's place in the phone's media player; the song's name stays above it. It follows the song, and Settings › Now Playing › Words on the lockscreen turns it off.
+- Words timing, in Settings › Now Playing: the libraries' timings can run a beat early or late, so every song's words can be nudged up to a second either way. The lyrics view and the lockscreen both follow it, and tapping a line in Verse seeks with the nudge accounted for.
+- Share line: the line being heard becomes a CHASM card, with the song's cover in its own colour, its name and maker, and where the words came from. It's saved to Pictures / CHASM and handed to Android's share sheet, like the song card; nothing leaves the phone unless it's sent.
+
+### Changed
+- Lyrics are cached in the app's files (`files/lyrics`) instead of its cache, and what an earlier version cached is carried over the first time.
+
 ## [3.2.0] - 2026-12-08
 
 The first CHASM release: AETHER 3.1.0, rebranded.

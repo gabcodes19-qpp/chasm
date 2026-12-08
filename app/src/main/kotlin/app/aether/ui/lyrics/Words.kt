@@ -9,19 +9,26 @@ import app.aether.core.lyrics.LyricsResult
 import app.aether.core.model.Track
 import app.aether.ui.player.isVideo
 
-/** What the lyrics view has to show. */
+/** What the lyrics view has to show. [onPhone] means the words are the phone's own copy (kept or cached). */
 internal sealed interface Words {
     data object Waiting : Words
-    data class Timed(val lines: List<LyricsLine>, val estimated: Boolean, val credit: String) : Words
-    data class Untimed(val lines: List<String>, val credit: String) : Words
+    data class Timed(val lines: List<LyricsLine>, val estimated: Boolean, val credit: String, val onPhone: Boolean = false) : Words
+    data class Untimed(val lines: List<String>, val credit: String, val onPhone: Boolean = false) : Words
     data object Instrumental : Words
     data class Silent(val title: String, val body: String) : Words
 }
 
-internal fun shape(lyrics: Lyrics, credit: String): Words = when (lyrics) {
-    is Lyrics.Synced -> Words.Timed(lyrics.lines, lyrics.estimated, credit)
-    is Lyrics.Plain -> Words.Untimed(lyrics.lines, credit)
+internal fun shape(lyrics: Lyrics, credit: String, onPhone: Boolean = false): Words = when (lyrics) {
+    is Lyrics.Synced -> Words.Timed(lyrics.lines, lyrics.estimated, credit, onPhone)
+    is Lyrics.Plain -> Words.Untimed(lyrics.lines, credit, onPhone)
     Lyrics.Instrumental -> Words.Instrumental
+}
+
+/** The line being sung at [atMs], or the last one sung before it; the first, before the first is reached. */
+internal fun lyricMoment(lines: List<LyricsLine>, atMs: Long): LyricsLine? {
+    val sung = lines.filter { it.text.isNotBlank() }
+    if (sung.isEmpty()) return null
+    return sung.lastOrNull { it.startMs <= atMs } ?: sung.first()
 }
 
 /**
@@ -41,13 +48,13 @@ internal suspend fun wordsFor(container: Container, track: Track, own: app.aethe
     // A song on the phone brings its own words first: its .lrc beside it, or the words in its file.
     val onPhone = track.id.source == container.local.id
     if (onPhone) container.localLyrics.of(track)?.let { found ->
-        return shape(LyricsFormatter.forPlayback(found.lyrics, track.durationMs, track.title), found.credit)
+        return shape(LyricsFormatter.forPlayback(found.lyrics, track.durationMs, track.title), found.credit, onPhone = true)
     }
     val request = LyricsRequest(key = track.id.toString(), title = track.title, artist = track.artistLine, album = track.album?.title, durationMs = track.durationMs)
     val answer = container.lyrics.lyrics(request)
     // A kept song, offline or unanswered: the words it was kept with.
     if (!onPhone && answer !is LyricsResult.Found) container.localLyrics.of(track)?.let { found ->
-        return shape(LyricsFormatter.forPlayback(found.lyrics, track.durationMs, track.title), found.credit)
+        return shape(LyricsFormatter.forPlayback(found.lyrics, track.durationMs, track.title), found.credit, onPhone = true)
     }
     val theirs: Words? = own?.let { l ->
         val lines = l.text.lines().map { it.trim() }.filter { it.isNotEmpty() }
@@ -55,7 +62,7 @@ internal suspend fun wordsFor(container: Container, track: Track, own: app.aethe
     }
     val missing = if (ownPending) Words.Waiting else null
     return when (answer) {
-        is LyricsResult.Found -> shape(answer.lyrics, answer.provider.name)
+        is LyricsResult.Found -> shape(answer.lyrics, answer.provider.name, onPhone = answer.cached)
         LyricsResult.NeedsConsent -> theirs ?: missing ?: Words.Silent("No words yet", "Timed lyrics are off. Turn them on in Settings to ask LRCLIB, an open library of lyrics.")
         LyricsResult.NotFound -> theirs ?: missing ?: Words.Silent("No words for this one", "Neither LRCLIB nor the music service has lyrics for this song.")
         LyricsResult.Offline -> theirs ?: missing ?: Words.Silent("Offline", "Lyrics need a connection the first time.")
