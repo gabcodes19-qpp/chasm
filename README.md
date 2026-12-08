@@ -15,7 +15,7 @@ Built around the sound. Unlike anything you've used.
 <p align="center">
   <img src="docs/images/listen.jpg" width="24%" alt="The homepage, with a statue of Hera in halftone">
   <img src="docs/images/morph.jpg" width="24%" alt="The halftone dots of one statue reassembling into another">
-  <img src="docs/images/now-playing.jpg" width="24%" alt="Now Playing, the album's film fading in an arc round the dial">
+  <img src="docs/images/now-playing.jpg" width="24%" alt="Now Playing, the album's film fading in an arc round the globe">
   <img src="docs/images/artist.jpg" width="24%" alt="An artist's page, with their own lettering">
 </p>
 
@@ -66,9 +66,9 @@ Needs Android 10 or later. Every release is signed with the same key, so new ver
 
 **Statues that rearrange themselves.** Behind Listen stand twelve figures from antiquity, printed in halftone. Every nine seconds, each dot lifts, crosses the screen and lands as part of the next god, with the face arriving last.
 
-**A dial, in place of a progress bar.** Now Playing is an instrument: an arc of fine marks and a red needle you take in your hand.
+**The world, in place of a progress bar.** Now Playing is an instrument: the song's elapsed light on a half-globe rising out of the screen's edge, the minutes ticked around it, and a needle you take in your hand.
 
-**Covers that move.** Where an album has a film, the cover gives way to it in full colour, fading along an arc that follows the dial. On a slow connection, the cover simply stays.
+**Covers that move.** Where an album has a film, the cover gives way to it in full colour, fading along an arc that follows the globe. On a slow connection, the cover simply stays.
 
 **Metal you can send.** Your listening engraved on a black or brushed silver charge card, any song on a card of its own, or the line being sung in that moment, with its cover and credit. Exported at story size.
 

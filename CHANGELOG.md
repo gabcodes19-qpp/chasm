@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-08
+
+### Added
+- The World, Now Playing's new foot where the clock stood: the song's progress as the lit face of a half-globe rising out of the screen's edge. The elapsed side is silver and glowing, the side still to come charcoal; the continents, a faint graticule and the lights of cities lie over it, and the air gathers along the rim. The minutes are ticked outside the globe and their times set along the arc, with the current time at the playhead and the total at the far end. The whole upper arc is the seek bar: drag and the light follows the finger, then the song moves when it lifts.
+- The globe keeps its controls. Play floats above it; previous, next, the elapsed and remaining times stand over its lower face; shuffle, like, words, what's next, repeat and more are bare marks on the outer arc. Automix's window still shows just inside the rim where the song will run into the next.
+- The land is Natural Earth's 1:110m coastline, projected once and carried as points: no map is downloaded, and the globe is drawn from the same data on every phone.
+
+### Changed
+- The clock dial, its ring and the keys either side are gone from Now Playing. The World takes their place, and the page's foot is black around it.
+
 ## [3.3.0] - 2026-12-08
 
 ### Added
