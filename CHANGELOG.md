@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-08
+
+### Added
+- The pair that's listening: on open, once the rooms have settled, a connected pair of AirPods — real, or one of the copies that wears the name — is drawn up out of the foot of the screen on the same mouth of light, give of the glass and wave a song goes down with. The card carries the pair's name and how much is left; the case's charge is there too when the pair reports it.
+- AirPods' battery comes from the pair's own BLE status broadcast, which Android doesn't expose, and is read only after Nearby devices is allowed from the card itself. Another Bluetooth pair or a cable gets the same card, without a reading; a pair that doesn't say what's left shows no percentage rather than a guess.
+
 ## [3.4.0] - 2026-12-08
 
 ### Added

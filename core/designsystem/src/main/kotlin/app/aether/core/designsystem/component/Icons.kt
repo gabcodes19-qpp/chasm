@@ -25,7 +25,7 @@ import app.aether.core.designsystem.theme.Ink
  * hairline marks, its Fill for play, pause, skip and a liked heart: one family, drawn by one hand);
  * the rooms' own marks on the tab bar (Listen, Discover, Library) and the gear stay AETHER's.
  */
-enum class Glyph { Play, Pause, Next, Previous, Shuffle, Repeat, RepeatOne, Heart, HeartFilled, Queue, Lyrics, More, Down, Back, Search, Close, Plus, Minus, Check, Download, Listen, Discover, Library, Profile, Gear, Share, Video, Forward, Edit, Trash, Sleep, Cast, Sync, Sort }
+enum class Glyph { Play, Pause, Next, Previous, Shuffle, Repeat, RepeatOne, Heart, HeartFilled, Queue, Lyrics, More, Down, Back, Search, Close, Plus, Minus, Check, Download, Listen, AirPods, Earphones, Discover, Library, Profile, Gear, Share, Video, Forward, Edit, Trash, Sleep, Cast, Sync, Sort }
 
 @Composable
 fun Icon(glyph: Glyph, modifier: Modifier = Modifier, size: Dp = 22.dp, color: Color = Ink.White, weight: Float = 1.4f) {
@@ -120,6 +120,45 @@ fun Icon(glyph: Glyph, modifier: Modifier = Modifier, size: Dp = 22.dp, color: C
                 drawArc(color, 180f, 180f, false, p(4f, 4.5f), Size(16f * u, 16f * u), style = Stroke(1.9f * u, cap = StrokeCap.Round))
                 drawRoundRect(color, p(3.2f, 12.5f), Size(4.6f * u, 7.5f * u), androidx.compose.ui.geometry.CornerRadius(2f * u))
                 drawRoundRect(color, p(16.2f, 12.5f), Size(4.6f * u, 7.5f * u), androidx.compose.ui.geometry.CornerRadius(2f * u))
+            }
+            Glyph.AirPods -> {
+                // Two buds, each a small head on a long stem, leaning out from each other as they sit in a case.
+                for (side in listOf(-1f, 1f)) {
+                    rotate(side * 5f, p(12f - side * 3.8f, 12f)) {
+                        drawCircle(color, 2.7f * u, p(12f - side * 3.8f, 7.3f), style = stroke)
+                        drawRoundRect(
+                            color,
+                            p(12f - side * 3.8f - 1.15f, 9.2f),
+                            Size(2.3f * u, 9.7f * u),
+                            androidx.compose.ui.geometry.CornerRadius(1.15f * u),
+                            style = stroke,
+                        )
+                    }
+                }
+            }
+            Glyph.Earphones -> {
+                // Two buds on their cables, falling together to one plug.
+                for (side in listOf(-1f, 1f)) {
+                    drawCircle(color, 2.5f * u, p(12f - side * 4.7f, 6.4f), style = stroke)
+                    drawLine(color, p(12f - side * 4.7f, 8.8f), p(12f - side * 4.4f, 11.6f), stroke.width, StrokeCap.Round)
+                }
+                drawPath(
+                    path {
+                        moveTo(7f * u, 11.4f * u)
+                        cubicTo(6.4f * u, 16f * u, 10.4f * u, 18.6f * u, 11.9f * u, 21f * u)
+                    },
+                    color,
+                    style = stroke,
+                )
+                drawPath(
+                    path {
+                        moveTo(17f * u, 11.4f * u)
+                        cubicTo(17.6f * u, 16f * u, 13.6f * u, 18.6f * u, 12.1f * u, 21f * u)
+                    },
+                    color,
+                    style = stroke,
+                )
+                drawRoundRect(color, p(10.7f, 20.9f), Size(2.6f * u, 1.5f * u), androidx.compose.ui.geometry.CornerRadius(0.75f * u))
             }
             Glyph.Discover -> {
                 // A compass: its ring and a filled needle.

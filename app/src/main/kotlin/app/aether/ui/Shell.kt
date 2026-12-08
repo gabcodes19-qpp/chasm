@@ -46,6 +46,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.platform.LocalContext
@@ -78,12 +79,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aether.Container
+import app.aether.output.ListeningDevices
 import app.aether.core.designsystem.art.Pictures
 import app.aether.core.designsystem.component.DragSheet
 import app.aether.core.designsystem.component.DragState
 import app.aether.core.designsystem.component.FolderPose
 import app.aether.core.designsystem.art.pullRipple
 import app.aether.core.designsystem.glass.BackdropVeil
+import app.aether.ui.player.EarphonesPop
+import app.aether.ui.player.EarphonesPopOverlay
 import app.aether.ui.player.KeepFlight
 import app.aether.ui.player.KeepOverlay
 import app.aether.ui.profile.CardExport
@@ -126,6 +130,8 @@ import app.aether.update.UpdateSheet
 import app.aether.ui.player.MiniPlayer
 import app.aether.ui.player.NowPlaying
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -294,6 +300,8 @@ fun Shell() {
     val keep = remember { KeepFlight(context, flightScope, container.downloads, haptics) }
     // The music going out to a TV: drawn up out of the top of the screen, as a song comes in at its foot.
     val handoff = remember { app.aether.ui.player.CastHandoff(flightScope, haptics) }
+    // The pair that's listening, drawn up out of the foot once the rooms are there.
+    val earphones = remember { EarphonesPop(context, flightScope, haptics) }
     val card = remember { CardExport(flightScope, container.settings, container.library, container) }
     keep.onOpenList = {
         keepsInPlayer = player.value > 0.5f
@@ -373,6 +381,15 @@ fun Shell() {
             val screen = with(density) { maxHeight.toPx() }
             val screenWidth = with(density) { maxWidth.toPx() }
             SideEffect { player.travelPx = screen }
+            // Once the boot film has given the rooms the screen, the pair that's listening says so:
+            // a beat after the corner has landed, so it comes up out of a settled phone.
+            LaunchedEffect(Unit) {
+                snapshotFlow { arrival.cornerAlpha }.first { it >= 1f }
+                delay(520)
+                ListeningDevices.attached(context)?.let {
+                    earphones.show(it, Size(screenWidth, screen), density.density, reduce)
+                }
+            }
             // Under a Now Playing that covers the whole screen, the room isn't drawn at all (Android
             // draws what's hidden unless told not to): its pages and its glass cost nothing while the
             // player is up, and are all still there the moment it's pulled down.
@@ -406,7 +423,7 @@ fun Shell() {
             GlassHost(
                 // A song going into the phone moves the whole screen, and the music going out to a TV; the
                 // rest of the time these are nothing.
-                Modifier.fillMaxSize().pullRipple(keep.ripple).pullRipple(handoff.ripple),
+                Modifier.fillMaxSize().pullRipple(keep.ripple).pullRipple(handoff.ripple).pullRipple(earphones.ripple),
                 // The whole plane, its black ground included, isn't drawn under a Now Playing that covers it,
                 // or under the blur of it, which is all that can be seen of it once that's fully in.
                 hideContent = { covered() || veiled() },
@@ -560,6 +577,7 @@ fun Shell() {
             )
             MetalCardOverlay(card, onSaved = { keep.note(it) })
             KeepOverlay(keep)
+            EarphonesPopOverlay(earphones)
         }
     }
 }
