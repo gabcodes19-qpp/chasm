@@ -1,7 +1,9 @@
 package app.aether.ui.settings
 
+import android.provider.Settings as AndroidSettings
 import app.aether.player.CrossfadeRules
 import app.aether.ui.common.rememberPageListState
+import app.aether.ui.player.FloatingPlayer
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
@@ -104,6 +106,7 @@ fun SettingsScreen() {
     val simpleGlass by settings.simpleGlass.collectAsStateWithLifecycle()
     val timedLyrics by settings.timedLyrics.collectAsStateWithLifecycle()
     val lockLyrics by settings.lockLyrics.collectAsStateWithLifecycle()
+    val floatingPlayer by settings.floatingPlayer.collectAsStateWithLifecycle()
     val lyricsOffset by settings.lyricsOffset.collectAsStateWithLifecycle()
     val artistArt by settings.artistArt.collectAsStateWithLifecycle()
     val lyricsStyle by settings.lyricsStyle.collectAsStateWithLifecycle()
@@ -133,6 +136,16 @@ fun SettingsScreen() {
     var addError by remember { mutableStateOf<String?>(null) }
     val choices by settings.addonChoices.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    // The floating player's one permission: Android's own "Display over other apps" page. It comes
+    // back here when the listener returns, and the player opens only if the grant was given.
+    val floatingPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+    ) {
+        if (AndroidSettings.canDrawOverlays(context)) {
+            settings.setFloatingPlayer(true)
+            FloatingPlayer.start(context)
+        }
+    }
     val lyricsFolders by settings.lyricsFolders.collectAsStateWithLifecycle()
     // Android's own folder picker: the folder chosen is read, nothing else, until it's removed here.
     val pickFolder = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { tree ->
@@ -301,6 +314,32 @@ fun SettingsScreen() {
                     "While a song with timed words plays, the line being sung takes the artist's place in the phone's media player: on the lockscreen, and on the always-on display where the phone repeats it. Android gives an app no surface of its own there; this is the player's. Off, it shows the artist as usual.",
                     lockLyrics,
                 ) { settings.setLockLyrics(!lockLyrics) }
+                Toggle(
+                    "Floating player",
+                    "A small glass player over whatever is on screen: the cover at rest; touched, it opens into the song, the line being sung and the keys. It needs Android's \"Display over other apps\" permission, and it is the only thing CHASM draws over another app. Off, nothing floats.",
+                    floatingPlayer,
+                ) {
+                    when {
+                        floatingPlayer -> {
+                            settings.setFloatingPlayer(false)
+                            FloatingPlayer.stop(context)
+                        }
+                        AndroidSettings.canDrawOverlays(context) -> {
+                            settings.setFloatingPlayer(true)
+                            FloatingPlayer.start(context)
+                        }
+                        else -> runCatching {
+                            floatingPermission.launch(
+                                android.content.Intent(
+                                    AndroidSettings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                    android.net.Uri.parse("package:${context.packageName}"),
+                                ),
+                            )
+                        }.onFailure {
+                            notes.note("This phone keeps that permission in Android Settings, under \"Display over other apps\".")
+                        }
+                    }
+                }
                 Choice(
                     title = "Words timing",
                     detail = "A library's timings can run a beat early or late against the recording. Nudge every song's words to sit with what you hear; it applies to the lyrics view and the lockscreen, which both follow it, and tapping a line in Verse seeks with the nudge accounted for.",

@@ -8,6 +8,8 @@
     <!-- AETHER's own updates: a release downloaded from GitHub, checked, then handed to Android's
          installer, which asks the listener to confirm. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- The floating player: a small glass player over other apps, asked for from Settings. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- Nearby devices, asked for only when an addon wants a lossless output: Android names the codec
          Bluetooth headphones play over (LDAC, LHDC…) only to an app holding it. Nothing else is read. -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
@@ -63,6 +65,11 @@
         <receiver
             android:name=".update.UpdateInstallReceiver"
             android:exported="false" />
+        <!-- The floating player: the line being sung over whatever is on screen (ui/player/FloatingPlayer.kt). -->
+        <service
+            android:name=".ui.player.FloatingPlayerService"
+            android:exported="false" />
+
         <!-- The home-screen widgets: one widget, offered at two sizes (widget/MediaWidget.kt). -->
         <receiver
             android:name=".widget.MediaWidgetSquare"

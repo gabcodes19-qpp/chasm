@@ -27,6 +27,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val container = (application as AetherApp).container
         container.playback.connect()
+        if (container.settings.floatingPlayer.value) app.aether.ui.player.FloatingPlayer.start(this)
         // The boot film plays on a cold start only: not when the activity is recreated.
         val coldStart = savedInstanceState == null && !booted
         booted = true

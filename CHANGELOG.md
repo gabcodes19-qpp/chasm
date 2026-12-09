@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.2] - 2026-12-09
+
+### Added
+- The floating player: a small glass cover over whatever is on screen. At rest it is the song's cover; touched, it opens into the song, the line being sung and the keys, and it can be dragged where it's wanted. It needs Android's "Display over other apps" permission, asked for from Settings › Now Playing, and Settings turns it off again.
+
+### Fixed
+- The line being sung on the lockscreen now travels in the media session's metadata, where Android's lockscreen and always-on display read it, rather than only in the notification's text. It changes with the song and goes when the words do.
+
 ## [3.5.1] - 2026-12-08
 
 ### Changed

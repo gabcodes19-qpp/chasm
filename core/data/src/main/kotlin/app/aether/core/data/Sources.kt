@@ -263,6 +263,14 @@ class Settings(context: Context) {
     val lockLyrics: StateFlow<Boolean> = _lockLyrics.asStateFlow()
     fun setLockLyrics(on: Boolean) = set(LOCK_LYRICS, on, _lockLyrics)
 
+    private val _floatingPlayer = flag(FLOATING_PLAYER, false)
+    /**
+     * A small glass player over other apps: the cover, the line being sung and the controls. Off
+     * until the listener grants Android's "Display over other apps" permission and turns it on.
+     */
+    val floatingPlayer: StateFlow<Boolean> = _floatingPlayer.asStateFlow()
+    fun setFloatingPlayer(on: Boolean) = set(FLOATING_PLAYER, on, _floatingPlayer)
+
     private val _lyricsOffset = MutableStateFlow(prefs.getInt(LYRICS_OFFSET, 0))
     /**
      * Words a little early (negative) or late (positive), in milliseconds, for the libraries whose
@@ -496,6 +504,7 @@ class Settings(context: Context) {
         const val SIMPLE_GLASS = "simple_glass"
         const val TIMED_LYRICS = "timed_lyrics"
         const val LOCK_LYRICS = "lock_lyrics"
+        const val FLOATING_PLAYER = "floating_player"
         const val LYRICS_OFFSET = "lyrics_offset"
         const val ARTIST_ART = "artist_art"
         const val ADDONS = "addons"
