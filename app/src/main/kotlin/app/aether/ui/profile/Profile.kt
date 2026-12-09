@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aether.core.designsystem.art.ArtTreatment
 import app.aether.core.designsystem.art.TreatedArtwork
 import app.aether.core.designsystem.component.GlassButton
+import app.aether.core.designsystem.component.GlassPill
 import app.aether.core.designsystem.component.Notice
 import app.aether.core.designsystem.component.SectionHeading
 import app.aether.core.designsystem.component.Strapline
@@ -63,6 +64,7 @@ import app.aether.core.model.Outcome
 import app.aether.core.model.Track
 import app.aether.core.model.withoutEmoji
 import app.aether.ui.LocalActions
+import app.aether.ui.Route
 import app.aether.ui.LocalRoomsHidden
 import app.aether.ui.common.Colophon
 import app.aether.ui.common.LocalContainer
@@ -129,7 +131,7 @@ fun ProfileScreen() {
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 0.dp)) {
-            item(key = "head") { Head(name, current, account?.photo ?: Artwork.None, onName = { naming = true }, onExport = {
+            item(key = "head") { Head(name, current, account?.photo ?: Artwork.None, onName = { naming = true }, onArc = { actions.go(Route.Arc) }, onExport = {
                 val s = current
                 if (s != null && !s.isEmpty) exportCard(actions, faces, name, s, genres.firstOrNull()?.first)
             }) }
@@ -206,7 +208,7 @@ private fun hoursLabel(minutes: Long): String = when {
 }
 
 @Composable
-private fun Head(name: String, stats: ProfileStats?, photo: Artwork, onName: () -> Unit, onExport: () -> Unit) {
+private fun Head(name: String, stats: ProfileStats?, photo: Artwork, onName: () -> Unit, onArc: () -> Unit, onExport: () -> Unit) {
     Column(Modifier.separate().fillMaxWidth().windowInsetsPadding(WindowInsets.statusBarsIgnoringVisibility).padding(top = 44.dp, start = 20.dp, end = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         if (!photo.isEmpty) {
             TreatedArtwork(photo, ArtTreatment.Print, Modifier.size(76.dp).clip(CircleShape), sizeHintPx = 240)
@@ -226,6 +228,8 @@ private fun Head(name: String, stats: ProfileStats?, photo: Artwork, onName: () 
             }
             Spacer(Modifier.height(22.dp))
             GlassButton("Export card", onClick = onExport)
+            Spacer(Modifier.height(10.dp))
+            GlassPill("The Arc", small = true, trailingIcon = Glyph.Forward, onClick = onArc)
         }
     }
 }

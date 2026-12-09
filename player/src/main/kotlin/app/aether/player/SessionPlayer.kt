@@ -37,7 +37,7 @@ internal class SessionPlayer(player: Player, private val cast: CastPlayback) : F
      * display take their words from the session's metadata, not from the notification's text.
      */
     @Volatile
-    private var lyricLine: String? = LockscreenLyrics.now?.line
+    private var lyricLine: String? = LockscreenLyrics.mediaLine
 
     init {
         cast.sink = this

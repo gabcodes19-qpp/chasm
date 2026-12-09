@@ -107,6 +107,20 @@ fun TrackMenu(track: Track, close: () -> Unit, inPlayer: Boolean = false) {
             Head("This song")
             Entry(Glyph.Next, "Play next") { container.playback.playNext(listOf(track)); close() }
             Entry(Glyph.Queue, "Add to queue") { container.playback.addToQueue(listOf(track)); close() }
+            // The Chain: each song is chosen from the one before it, so what follows wanders on
+            // rather than repeating one radio list. It keeps growing after the menu closes.
+            Entry(Glyph.Sync, "Grow a chain") {
+                actions.keep.note("Growing a chain from ${track.title}…")
+                close()
+                container.scope.launch {
+                    val grown = app.aether.ui.player.Chain.grow(container, track)
+                    if (grown.isEmpty()) actions.keep.note("The chain broke here. Try another song.")
+                    else {
+                        container.playback.addToQueue(grown)
+                        actions.keep.note("${grown.size} songs joined the chain")
+                    }
+                }
+            }
             Entry(Glyph.Plus, "Add to playlist") { choosing = true }
             Entry(if (liked) Glyph.HeartFilled else Glyph.Heart, if (liked) "Remove from liked songs" else "Like") {
                 scope.launch { container.library.setLiked(track, !liked) }

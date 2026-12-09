@@ -12,7 +12,15 @@ import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,20 +41,26 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.SavedStateRegistry
@@ -78,11 +92,32 @@ object FloatingPlayer {
             (context.applicationContext as? AetherApp)?.container?.settings?.setFloatingPlayer(false)
             return
         }
-        context.startService(Intent(context, FloatingPlayerService::class.java))
+        runCatching { context.startService(Intent(context, FloatingPlayerService::class.java)) }
     }
 
     fun stop(context: Context) {
         context.stopService(Intent(context, FloatingPlayerService::class.java))
+    }
+}
+
+/**
+ * Brings the floating player back when CHASM leaves the screen, even if the app was opened by
+ * playback rather than by its own launcher. Starting it while the app is in front is allowed but
+ * pointless: the service keeps its window hidden until the app is behind something else.
+ */
+object FloatingPlayerDriver {
+    fun start(app: AetherApp) {
+        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStop(owner: LifecycleOwner) {
+                val container = app.container
+                if (container.settings.floatingPlayer.value &&
+                    Settings.canDrawOverlays(app) &&
+                    container.playback.state.value.current != null
+                ) {
+                    FloatingPlayer.start(app)
+                }
+            }
+        })
     }
 }
 
@@ -92,7 +127,9 @@ object FloatingPlayer {
  * line is the same one the lockscreen uses ([LockscreenLyrics.sung]), so the two never disagree.
  *
  * It is a plain started service, kept alive by playback's foreground service; it is not a
- * foreground service of its own, so it never asks for a second notification.
+ * foreground service of its own, so it never asks for a second notification. It is only visible
+ * while CHASM is in the background: the process lifecycle shows it as the last page goes away and
+ * hides it the moment the app comes back, so it never sits over CHASM itself.
  */
 class FloatingPlayerService : Service() {
     private val app get() = application as AetherApp
@@ -103,6 +140,20 @@ class FloatingPlayerService : Service() {
     private lateinit var params: WindowManager.LayoutParams
     private var view: ComposeView? = null
     private var expanded by mutableStateOf(false)
+    private var foreground = true
+
+    /** Whether CHASM itself is on screen: the player belongs to the room behind other apps, not over it. */
+    private val process = object : DefaultLifecycleObserver {
+        override fun onStart(owner: LifecycleOwner) {
+            foreground = true
+            showIfItShould()
+        }
+
+        override fun onStop(owner: LifecycleOwner) {
+            foreground = false
+            showIfItShould()
+        }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -128,6 +179,9 @@ class FloatingPlayerService : Service() {
             x = (screen.x - dp(74)).coerceAtLeast(0)
             y = (screen.y / 3).coerceAtLeast(0)
         }
+
+        foreground = ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+        ProcessLifecycleOwner.get().lifecycle.addObserver(process)
 
         val content = ComposeView(this).apply {
             setViewTreeLifecycleOwner(owner)
@@ -163,15 +217,13 @@ class FloatingPlayerService : Service() {
             stopSelf()
             return
         }
-        content.visibility = if (app.container.playback.state.value.current == null) View.GONE else View.VISIBLE
+        showIfItShould()
 
         scope.launch {
             app.container.settings.floatingPlayer.collectLatest { on -> if (!on) stopSelf() }
         }
         scope.launch {
-            app.container.playback.state.collect {
-                content.visibility = if (it.current == null) View.GONE else View.VISIBLE
-            }
+            app.container.playback.state.collect { showIfItShould() }
         }
     }
 
@@ -183,6 +235,7 @@ class FloatingPlayerService : Service() {
     }
 
     override fun onDestroy() {
+        ProcessLifecycleOwner.get().lifecycle.removeObserver(process)
         scope.cancel()
         view?.let { runCatching { windowManager.removeView(it) } }
         view = null
@@ -190,6 +243,20 @@ class FloatingPlayerService : Service() {
         super.onDestroy()
     }
 
+    /**
+     * Visible only behind another app: never over CHASM, and only while there is a song to show. A
+     * foregrounded CHASM hides the window rather than removing it, so coming back out is a frame,
+     * not a service start and a fresh composition.
+     */
+    private fun showIfItShould() {
+        val v = view ?: return
+        val wanted = !foreground &&
+            app.container.settings.floatingPlayer.value &&
+            app.container.playback.state.value.current != null
+        v.visibility = if (wanted) View.VISIBLE else View.GONE
+    }
+
+    /** The drag ended: the card is already under the finger; the window catches up in one move. */
     private fun moveBy(dx: Float, dy: Float) {
         val v = view ?: return
         val screen = screenSize()
@@ -246,18 +313,32 @@ private fun FloatingPlayerContent(
 ) {
     val track = state.current ?: return
     val shape = if (expanded) RoundedCornerShape(22.dp) else CircleShape
+    // The card follows the finger in its own layer; the window is moved once, when it's let go.
+    var drag by remember { mutableStateOf(Offset.Zero) }
     Box(
         Modifier
             .padding(4.dp)
-            .animateContentSize()
+            .graphicsLayer {
+                translationX = drag.x
+                translationY = drag.y
+            }
+            .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
             .clip(shape)
             .background(Brush.verticalGradient(listOf(Color(0xF20D0D0D), Color(0xF2000000))))
             .border(1.dp, Ink.Hairline, shape)
-            .pointerInput(Unit) {
-                detectDragGestures { change, drag ->
-                    change.consume()
-                    onMove(drag.x, drag.y)
-                }
+            .pointerInput(expanded) {
+                detectDragGestures(
+                    onDrag = { change, amount ->
+                        change.consume()
+                        drag += amount
+                    },
+                    onDragEnd = {
+                        val moved = drag
+                        drag = Offset.Zero
+                        if (moved != Offset.Zero) onMove(moved.x, moved.y)
+                    },
+                    onDragCancel = { drag = Offset.Zero },
+                )
             },
     ) {
         if (!expanded) {
@@ -302,10 +383,33 @@ private fun FloatingPlayerContent(
                     }
                 }
                 Spacer(Modifier.height(14.dp))
-                if (sung != null && sung.line.isNotBlank()) {
-                    Txt(sung.line, Type.Title.copy(fontSize = 18.sp, lineHeight = 24.sp), maxLines = 3)
-                } else {
-                    Txt("No words for this song", Type.Meta, color = Ink.Dim, maxLines = 2)
+                // A fixed window for the words: a long line shortening or growing never changes the
+                // card's height, so the screen behind it is never re-laid out mid-song.
+                Box(Modifier.fillMaxWidth().height(72.dp), contentAlignment = Alignment.Center) {
+                    AnimatedContent(
+                        targetState = sung?.line?.takeIf { it.isNotBlank() },
+                        transitionSpec = {
+                            (fadeIn(spring(stiffness = Spring.StiffnessMediumLow)) +
+                                slideInVertically(spring(stiffness = Spring.StiffnessMediumLow)) { it / 5 })
+                                .togetherWith(
+                                    fadeOut(spring(stiffness = Spring.StiffnessMedium)) +
+                                        slideOutVertically(spring(stiffness = Spring.StiffnessMedium)) { -it / 5 },
+                                )
+                        },
+                        contentAlignment = Alignment.Center,
+                        label = "line",
+                    ) { line ->
+                        if (line != null) {
+                            Txt(
+                                line,
+                                Type.Title.copy(fontSize = 18.sp, lineHeight = 24.sp),
+                                maxLines = 3,
+                                align = TextAlign.Center,
+                            )
+                        } else {
+                            Txt("No words for this song", Type.Meta, color = Ink.Dim, maxLines = 2)
+                        }
+                    }
                 }
                 Spacer(Modifier.height(10.dp))
                 Row(

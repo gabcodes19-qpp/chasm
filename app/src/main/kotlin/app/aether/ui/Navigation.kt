@@ -37,6 +37,15 @@ sealed interface Route {
     data object Settings : Route { override val key = "settings" }
     data object Equaliser : Route { override val key = "equaliser" }
 
+    /** The year of listening, drawn as one arc. */
+    data object Arc : Route { override val key = "arc" }
+
+    /** Albums saved and never played, waiting to be begun. */
+    data object FirstListen : Route { override val key = "first-listen" }
+
+    /** The albums saved in the listener's Spotify library, to keep on this phone. */
+    data object Spotify : Route { override val key = "spotify" }
+
     /** Offline music as a playlist; with a [path], one of the phone's folders inside it. */
     data class OnThisPhone(val path: String = "") : Route { override val key = "phone:$path" }
     data object Kept : Route { override val key = "kept" }

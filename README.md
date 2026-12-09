@@ -43,19 +43,21 @@ Android 10 or later. Every release is signed with the same key, so a new version
 
 **Songs that meet.** Crossfade from two to twelve seconds, never between tracks that run into each other on purpose. Or Automix: each song measured on the phone — tempo, beats, phrases, key, where the voice sits — then run into the next the way a DJ would, in time and on the bar, with the bass handed over.
 
-**Playlists from anywhere.** Import M3U, CSV, a Spotify data download, or a public Spotify or Apple Music link. Every song is found as exactly as CHASM can, and what cannot be found is named. Export as M3U8 or CSV whenever you want to leave.
+**Playlists from anywhere, and the albums you save.** Import M3U, CSV, a Spotify data download, or a public Spotify or Apple Music link. Connect a Spotify account and the albums in its library can be matched to what CHASM plays and kept on the phone — Spotify's own audio never leaves Spotify, so each song is found as the same recording in the catalogue, the phone or your sources, and anything missing is named rather than replaced. Export as M3U8 or CSV whenever you want to leave. [Connecting Spotify](docs/spotify.md) needs a free developer app once; the page there says how, and the token stays on your phone.
 
-**A player that is also a place.** Twelve statues rearrange themselves behind Listen, dot by dot, every nine seconds. Now Playing puts the song's progress on a half-globe rising out of the screen's edge. Album films fade in along an arc that follows the globe. Keeping a song lifts its cover off the page and lets the whole display ripple as it lands. And with the floating player on, a small glass cover stays over whatever you are doing; touch it to see the line being sung and the keys.
+**A player that is also a place.** Twelve statues rearrange themselves behind Listen, dot by dot, every nine seconds. Now Playing puts the song's progress on a half-globe rising out of the screen's edge. Album films fade in along an arc that follows the globe. Keeping a song lifts its cover off the page and lets the whole display ripple as it lands. And with the floating player on, a small glass cover waits until CHASM is behind another app; touch it to see the line being sung and the keys. Drag it where you want, and it is gone the moment CHASM comes back.
 
-**Words, kept close.** Timed lyrics from seven libraries, word by word where available: a sung page, a night sky of constellations, or the whole song as one unbroken line. Korean, Chinese and Japanese can be read in Latin letters too, worked out on the phone. Words are kept on the phone once found, so kept songs read offline; their timing can be nudged; the line being sung can take the artist's place in the phone's media player, on the lockscreen and the always-on display; and the floating player can carry the same line over other apps.
+**Words, kept close.** Timed lyrics from seven libraries, word by word where available: a sung page, a night sky of constellations, or the whole song as one unbroken line. Korean, Chinese and Japanese can be read in Latin letters too, worked out on the phone. Words are kept on the phone once found, so kept songs read offline; their timing can be nudged; when the phone wakes with music playing, a card above the keyguard sets the line in CHASM's own EB Garamond, with the song, artist and progress; and the floating player carries the same line over other apps. Where the card cannot start, the line still takes the artist's place in the phone's media player, on the lockscreen and the always-on display.
 
-**A portrait of how you listen.** Your most-played artists as a deck to throw aside, your day as a dial, your genres and habits — all worked out on the phone and shown to nobody else.
+**A portrait of how you listen.** Your most-played artists as a deck to throw aside, your day as a dial, your genres and habits — and The Arc, a year of listening drawn as one line, month by month, from the history already on the phone. All worked out here and shown to nobody else.
+
+**Songs that lead on.** The Chain, from any song's menu, walks the catalogue from one song to the next and adds a thread that never repeats what is already in the queue. The First Listen keeps the albums you saved but never played in one place, each waiting to be begun from its first song.
 
 **One glass, real physics.** Every surface you touch is the same liquid glass, bending what is behind it. Movement runs on spring physics, so an interrupted gesture keeps its speed.
 
 ## Privacy
 
-CHASM has no ads, no tracking, no analytics and no server of ours. Your likes, playlists, history and statistics stay on your phone. Your YouTube sign-in is sealed with the Android Keystore. A card leaves the phone only when you send it. Apart from fetching music, CHASM makes five kinds of request. Each can be turned off, in Settings or, for a song's video, with the video key on Now Playing, and none says anything about you.
+CHASM has no ads, no tracking, no analytics and no server of ours. Your likes, playlists, history and statistics stay on your phone. Your YouTube sign-in is sealed with the Android Keystore. A card leaves the phone only when you send it. Apart from fetching music, CHASM makes six kinds of request. Each can be turned off — in Settings, by disconnecting Spotify, or, for a song's video, with the video key on Now Playing — and none says anything about you.
 
 | For | Asks | Sends |
 |---|---|---|
@@ -64,6 +66,7 @@ CHASM has no ads, no tracking, no analytics and no server of ours. Your likes, p
 | Song video | Apple's public pages | A song's title and artist |
 | Song video, the community's covers | The community's index of looping covers | Nothing: the whole list is fetched and matched on the phone |
 | Updates | GitHub's list of CHASM's releases | Nothing: it reads the newest release's number |
+| Spotify albums | Spotify's Web API, only after the listener connects | The albums they saved, read with their own token; never their password |
 
 Sync with YouTube Music, switched on for a playlist, sends that playlist's changes to your own YouTube Music account, and nowhere else. Playing on a TV uses Google Cast through Google Play services; the TV opens Google's own player and fetches the cover itself, while the song travels from your phone to the TV over your Wi-Fi.
 

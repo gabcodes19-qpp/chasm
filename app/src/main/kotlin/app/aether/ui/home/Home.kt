@@ -257,6 +257,10 @@ fun HomeScreen() {
                 item(key = "recent") {
                     if (filterTitle == null && recent.isNotEmpty()) SectionBlock(FeedSection("Recently played", recent, strapline = "From your listening", style = SectionStyle.CAROUSEL))
                 }
+                // Saved but never heard: one invitation, and the page that holds the rest.
+                item(key = "first-listen") {
+                    if (filterTitle == null) app.aether.ui.library.FirstListenShelf()
+                }
                 item(key = "yours") {
                     if (filterTitle == null && playlists.isNotEmpty()) Column(Modifier.separate().fillMaxWidth().padding(top = 52.dp)) {
                         SectionHeading("Your playlists", strapline = "Kept by you", onMore = { actions.nav.select(Tab.Library) })

@@ -21,6 +21,14 @@ object LockscreenLyrics {
     @Volatile
     private var current: Sung? = null
 
+    /**
+     * CHASM's own card is over the lockscreen, with the line set in its own type. While it is, the
+     * system player keeps the artist it knows: two copies of the same line, one in each typeface,
+     * would be one too many. [redraw] is told either way.
+     */
+    @Volatile
+    private var card = false
+
     private val _sung = MutableStateFlow<Sung?>(null)
 
     /**
@@ -34,6 +42,19 @@ object LockscreenLyrics {
     var redraw: (() -> Unit)? = null
 
     val now: Sung? get() = current
+
+    /** The line as the system player should carry it: nothing while CHASM's own card has it. */
+    val mediaLine: String? get() = if (card) null else current?.line
+
+    /** Whether CHASM's own card is over the lockscreen now. */
+    val cardVisible: Boolean get() = card
+
+    /** CHASM's card came over the lockscreen, or went: the media session's artist follows. */
+    fun setCard(up: Boolean) {
+        if (card == up) return
+        card = up
+        redraw?.invoke()
+    }
 
     /** The line changed for the floating player; the lockscreen follows [show] only. */
     fun line(sung: Sung?) {
@@ -56,6 +77,7 @@ object LockscreenLyrics {
     /** The service is going: forget the line and the way back to it. */
     fun clear() {
         current = null
+        card = false
         _sung.value = null
         redraw = null
     }

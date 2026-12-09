@@ -53,6 +53,17 @@
             android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- The line being sung, over the keyguard, in CHASM's own face. It never dismisses the
+             lockscreen and closes on unlock, screen-off or a touch outside. -->
+        <activity
+            android:name=".ui.player.LockscreenLyricsActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:showWhenLocked="true"
+            android:turnScreenOn="false"
+            android:theme="@style/Theme.Aether.Lockscreen" />
         <!-- The picture of a Profile card, handed to whichever app it's shared with. -->
         <provider
             android:name="androidx.core.content.FileProvider"
