@@ -22,6 +22,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -142,6 +144,22 @@ class LockscreenLyricsActivity : ComponentActivity() {
                     .clip(card)
                     .background(Brush.verticalGradient(listOf(Color(0xF20A0A0A), Color(0xF7000000))))
                     .border(1.dp, Ink.Hairline, card)
+                    // The card covers the keyguard's own "swipe up" area, so it carries the gesture
+                    // itself: up unlocks, a touch puts it away until the next wake.
+                    .pointerInput(Unit) {
+                        var pulled = 0f
+                        detectVerticalDragGestures(
+                            onVerticalDrag = { change, amount ->
+                                change.consume()
+                                pulled = (pulled - amount).coerceAtLeast(0f)
+                            },
+                            onDragEnd = {
+                                if (pulled > 56.dp.toPx()) unlockFromCard()
+                                pulled = 0f
+                            },
+                            onDragCancel = { pulled = 0f },
+                        )
+                    }
                     .clickable { finish() }
                     .padding(horizontal = 24.dp, vertical = 20.dp),
             ) {
@@ -192,14 +210,42 @@ class LockscreenLyricsActivity : ComponentActivity() {
                     Box(Modifier.fillMaxWidth().height(1.dp).background(Ink.White.copy(alpha = 0.1f))) {
                         Box(Modifier.fillMaxWidth(progress).height(1.dp).background(Ink.White.copy(alpha = 0.65f)))
                     }
+                    Spacer(Modifier.height(12.dp))
+                    Txt(
+                        "Swipe up to unlock  ·  touch to put away",
+                        Type.Micro,
+                        color = Ink.Dim,
+                        align = TextAlign.Center,
+                        maxLines = 1,
+                    )
                 }
             }
         }
     }
 
+    /** A swipe up on the card is the keyguard's own: ask Android to dismiss it, then go. */
+    private fun unlockFromCard() {
+        getSystemService(KeyguardManager::class.java)?.requestDismissKeyguard(this, null)
+        finish()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.action == ACTION_FINISH) finish()
+    }
+
+    override fun onStop() {
+        // Put away by its own touch while the keyguard is still up: it stays away until the phone
+        // is unlocked or the screen goes off and wakes again, so it cannot spring back over the
+        // keyguard and trap the swipe that would unlock the phone.
+        if (isFinishing) {
+            val keyguard = getSystemService(KeyguardManager::class.java)
+            val power = getSystemService(PowerManager::class.java)
+            if (keyguard?.isKeyguardLocked == true && power?.isInteractive == true) {
+                LockscreenLyricsSurface.dismissedForThisWake = true
+            }
+        }
+        super.onStop()
     }
 
     override fun onDestroy() {
@@ -241,10 +287,13 @@ class LockscreenLyricsSurface(private val app: AetherApp) {
     private var started = false
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == Intent.ACTION_SCREEN_ON) {
+            when (intent.action) {
                 // The player's state and the line are read on the next tick; the screen's own
                 // wake-up is the trigger, so a song already playing is not left without words.
-                showIfItShould()
+                Intent.ACTION_SCREEN_ON -> showIfItShould()
+                // A new wake, or an unlock, is a new invitation: a card put away last time may
+                // come back. It is never restarted while the same keyguard is still up.
+                Intent.ACTION_SCREEN_OFF, Intent.ACTION_USER_PRESENT -> dismissedForThisWake = false
             }
         }
     }
@@ -254,6 +303,8 @@ class LockscreenLyricsSurface(private val app: AetherApp) {
         started = true
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_USER_PRESENT)
         }
         ContextCompat.registerReceiver(app, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         app.container.scope.launch {
@@ -264,7 +315,7 @@ class LockscreenLyricsSurface(private val app: AetherApp) {
 
     private fun showIfItShould() {
         val container = app.container
-        if (!container.settings.lockLyrics.value) {
+        if (!container.settings.lockLyrics.value || dismissedForThisWake) {
             LockscreenLyricsActivity.finish(app)
             return
         }
@@ -287,5 +338,14 @@ class LockscreenLyricsSurface(private val app: AetherApp) {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION),
             )
         }
+    }
+
+    companion object {
+        /**
+         * The listener put the card away while the keyguard was still up. It is not started again
+         * for this wake; the screen going off, or the phone being unlocked, invites it back.
+         */
+        @Volatile
+        var dismissedForThisWake = false
     }
 }

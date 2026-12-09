@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.6.1] - 2026-12-09
+
+### Fixed
+- The lockscreen card can no longer stand between the listener and the keyguard. A touch puts it away for that wake, a swipe up on it unlocks the phone, and it is not started again until the screen has been off or the phone unlocked. Before, a card closed while the keyguard was still up could be started again on the next line and cover the swipe that would have unlocked the phone.
+
+
 ## [3.6.0] - 2026-12-09
 
 ### Added

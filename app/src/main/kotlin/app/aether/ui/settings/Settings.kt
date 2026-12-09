@@ -335,7 +335,7 @@ fun SettingsScreen() {
                 ) { settings.setTimedLyrics(!timedLyrics) }
                 Toggle(
                     "Words on the lockscreen",
-                    "While a song with timed words plays, a card of CHASM's own comes over the lockscreen when the screen wakes, the line set in EB Garamond, with the song and artist beneath it. The phone's media player keeps the artist while the card is up; with the card unavailable, the line still takes the artist's place in the media player. Off, the lockscreen shows the artist as usual.",
+                    "While a song with timed words plays, a card of CHASM's own comes over the lockscreen when the screen wakes, the line set in EB Garamond, with the song and artist beneath it. The phone's media player keeps the artist while the card is up; with the card unavailable, the line still takes the artist's place in the media player. Swipe up on the card to unlock the phone; a touch puts it away until the next wake. Off, the lockscreen shows the artist as usual.",
                     lockLyrics,
                 ) { settings.setLockLyrics(!lockLyrics) }
                 Toggle(
