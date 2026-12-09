@@ -87,6 +87,7 @@ fun SettingsScreen() {
     var importing by remember { mutableStateOf(false) }
     // Every playlist and the liked songs in one AETHER file, wherever the listener puts it.
     val notes = LocalActions.current.keep
+    val spotify by container.spotify.state.collectAsStateWithLifecycle()
     val exportAll = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) scope.launch {
             val n = container.transfer.exportAll(uri)
@@ -183,6 +184,29 @@ fun SettingsScreen() {
                     } else {
                         GlassPill("Sign in", small = true, lit = true, onClick = { context.startActivity(SignInActivity.intent(context)) })
                     }
+                }
+                Rule()
+                Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Words(
+                        "Spotify",
+                        when (val s = spotify) {
+                            is app.aether.spotify.SpotifyState.Connected ->
+                                (s.name?.let { "Connected as $it. " } ?: "Connected. ") +
+                                    "The albums you save on Spotify can be matched to what CHASM plays and kept on this phone."
+                            app.aether.spotify.SpotifyState.Connecting -> "Waiting for Spotify's page…"
+                            is app.aether.spotify.SpotifyState.Failed -> s.message
+                            app.aether.spotify.SpotifyState.Disconnected ->
+                                "Read the albums you save on Spotify and keep their songs here, matched to what CHASM can play. Signing in happens on Spotify's own page; CHASM never sees your password."
+                        },
+                        Modifier.weight(1f),
+                    )
+                    Spacer(Modifier.width(18.dp))
+                    GlassPill(
+                        if (spotify is app.aether.spotify.SpotifyState.Connected) "Open" else "Connect",
+                        small = true,
+                        lit = spotify !is app.aether.spotify.SpotifyState.Connected,
+                        onClick = { actions.go(Route.Spotify) },
+                    )
                 }
                 Rule()
             }
@@ -311,12 +335,12 @@ fun SettingsScreen() {
                 ) { settings.setTimedLyrics(!timedLyrics) }
                 Toggle(
                     "Words on the lockscreen",
-                    "While a song with timed words plays, the line being sung takes the artist's place in the phone's media player: on the lockscreen, and on the always-on display where the phone repeats it. Android gives an app no surface of its own there; this is the player's. Off, it shows the artist as usual.",
+                    "While a song with timed words plays, a card of CHASM's own comes over the lockscreen when the screen wakes, the line set in EB Garamond, with the song and artist beneath it. The phone's media player keeps the artist while the card is up; with the card unavailable, the line still takes the artist's place in the media player. Off, the lockscreen shows the artist as usual.",
                     lockLyrics,
                 ) { settings.setLockLyrics(!lockLyrics) }
                 Toggle(
                     "Floating player",
-                    "A small glass player over whatever is on screen: the cover at rest; touched, it opens into the song, the line being sung and the keys. It needs Android's \"Display over other apps\" permission, and it is the only thing CHASM draws over another app. Off, nothing floats.",
+                    "A small glass player that waits until CHASM is in the background: the cover at rest; touched, it opens into the song, the line being sung and the keys. It never shows over CHASM itself. It needs Android's \"Display over other apps\" permission, and it is the only thing CHASM draws over another app. Off, nothing floats.",
                     floatingPlayer,
                 ) {
                     when {

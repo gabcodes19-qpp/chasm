@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-12-09
+
+### Added
+- The Arc: a year of listening drawn as one line. Twelve spoke-months rise from a half dial, the tallest lit; beneath it the year's hours, plays, artists and songs, the month that held the most, and a month-by-month list of the song that carried each one. It is worked out on the phone from the listening history that was already here.
+- The Chain: from any song's menu, "Grow a chain" walks the catalogue from that song to the next, then from that one on, adding a thread of twelve songs that never repeats one already in the queue.
+- The First Listen: the albums saved but never played wait on Listen and on a page of their own, each begun from its first song. Once an album has been heard it leaves the page.
+- Spotify: connect a Spotify account and read the albums in its library, then match each album's songs to what CHASM can play and keep those copies on the phone. CHASM never plays or downloads Spotify's own protected audio; an album is found, song by song, in the catalogue, the phone, and the listener's own sources, and what cannot be found is left out rather than replaced.
+
+### Changed
+- The floating player now appears only while CHASM is in the background. It is still started while the app is open, but its window stays hidden until another app is in front, and it is hidden again the moment CHASM returns, so it never draws over CHASM itself.
+- The floating player's line sits in a fixed window and changes with a short crossfade and slide, and dragging moves the card in its own layer while the window catches up once when the finger lifts, so a long line or a drag no longer re-lays out the screen.
+- The lockscreen's words have a surface of their own when the phone wakes with music playing: a card above the keyguard set in EB Garamond, with the song, artist and progress. While it is up the media session keeps the artist, so the line is not printed twice; if Android will not start the card, the line still takes the artist's place in the media player.
+
+
 ## [3.5.2] - 2026-12-09
 
 ### Added

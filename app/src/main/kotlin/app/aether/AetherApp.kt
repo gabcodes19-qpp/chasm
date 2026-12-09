@@ -75,6 +75,7 @@ import app.aether.sources.apple.ArtHttp
 import kotlinx.coroutines.launch
 import app.aether.update.UpdateCenter
 import app.aether.transfer.Transfer
+import app.aether.spotify.Spotify
 
 /**
  * Where found words live between runs: the app's own files, not the cache Android may clear when the
@@ -91,7 +92,7 @@ private fun lyricsFolder(app: Application): File {
 }
 
 /** Everything the app is made of, built once. Screens reach it through `LocalContainer`. */
-class Container(app: Application) {
+class Container(val app: Application) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val http: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
@@ -169,6 +170,9 @@ class Container(app: Application) {
 
     /** Playlists in and out: files, public playlists' links, AETHER's own file (core:transfer). */
     val transfer by lazy { Transfer(app, scope, library, sources, local, http, online) { updates.version } }
+
+    /** The listener's Spotify library, for albums to match and keep on this phone. */
+    val spotify by lazy { Spotify(this) }
 
     /** Whether a lossless-capable output is connected, for addons that ask for one (BitChord's test). */
     val losslessOutput = LosslessOutput.also { it.init(app) }
@@ -305,10 +309,13 @@ class AetherApp : Application(), PlaybackEnvironment, SingletonImageLoader.Facto
         CrashNote.keep(this)
         container = Container(this)
         keepCoversOffline()
+        app.aether.ui.player.FloatingPlayerDriver.start(this)
         container.playlistSync.start()
         container.accountPlaylists.start()
         // The line being sung, for the lockscreen and the always-on display's media player.
         LyricsOnLock(container).start()
+        // CHASM's own card over the keyguard, in its own Garamond, when the screen wakes with music.
+        app.aether.ui.player.LockscreenLyricsSurface(this).start()
         // Casting: the TVs on this Wi-Fi can be listed from the first screen, and AETHER's own receiver is
         // kept told what's playing.
         app.aether.player.cast.CastController.ensureStarted(this)

@@ -19,6 +19,12 @@ val releaseStore = secret("storeFile", "CHASM_KEYSTORE_FILE")
 // then needs no uninstall, which would wipe the listener's data.
 val sideBySide = providers.gradleProperty("aether.applicationIdSuffix").orNull
 
+// The Spotify developer app's public client id. PKCE needs no secret; a listener can also paste
+// their own in Settings, so a build made without one still connects.
+val spotifyClientId = providers.gradleProperty("chasm.spotifyClientId").orNull
+    ?: System.getenv("CHASM_SPOTIFY_CLIENT_ID").orNull
+    ?: ""
+
 android {
     // The source keeps AETHER's Kotlin package (its imports and R class); Android sees the id below.
     namespace = "app.aether"
@@ -28,12 +34,13 @@ android {
         minSdk = 29
         targetSdk = 36
         // major * 1,000,000 + minor * 1,000 + patch, so it only ever rises.
-        versionCode = 3_005_002
-        versionName = "3.5.2"
+        versionCode = 3_006_000
+        versionName = "3.6.0"
         // The TV's receiver: AETHER's own (site/cast/, once registered with Google Cast and its id
         // given here as -Paether.castReceiverId=XXXXXXXX or in gradle.properties), or Google's standard
         // one, which plays the music on its own plain screen. docs/cast.md says how.
         resValue("string", "aether_cast_receiver", providers.gradleProperty("aether.castReceiverId").orNull ?: "CC1AD845")
+        buildConfigField("String", "SPOTIFY_CLIENT_ID", "\"${spotifyClientId.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
     }
     signingConfigs {
         if (releaseStore != null) {
@@ -69,6 +76,7 @@ android {
     buildFeatures {
         compose = true
         resValues = true
+        buildConfig = true
     }
     packaging {
         jniLibs {
@@ -108,6 +116,8 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    // The floating player follows the app's own foreground/background, so it is never over CHASM.
+    implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.core.ktx)
     implementation(libs.coil.compose)
     // The welcome's water: a short looping clip played muted into a TextureView.

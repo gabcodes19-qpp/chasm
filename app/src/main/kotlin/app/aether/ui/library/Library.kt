@@ -164,6 +164,15 @@ fun LibraryScreen() {
                     Txt("Library", Type.Monument)
                     Spacer(Modifier.height(26.dp))
                     GlassSegments(Shelf.entries.map { it.label }, shelf.ordinal, { shelf = Shelf.entries[it] }, Modifier.padding(horizontal = Space.edge))
+                    // Spotify's saved albums, beside the shelves: not a shelf of its own, because its
+                    // songs only come here after they've been matched and kept.
+                    Spacer(Modifier.height(14.dp))
+                    GlassPill(
+                        "Spotify albums",
+                        small = true,
+                        trailingIcon = Glyph.Forward,
+                        onClick = { actions.go(Route.Spotify) },
+                    )
                     Spacer(Modifier.height(18.dp))
                 }
             }
