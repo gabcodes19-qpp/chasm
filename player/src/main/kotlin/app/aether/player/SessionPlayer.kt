@@ -7,6 +7,7 @@ import androidx.media3.common.C
 import androidx.media3.common.DeviceInfo
 import androidx.media3.common.FlagSet
 import androidx.media3.common.ForwardingPlayer
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import app.aether.player.cast.CastPlayback
@@ -31,6 +32,13 @@ internal class SessionPlayer(player: Player, private val cast: CastPlayback) : F
     private var reportedPlaybackState = player.playbackState
     private var reportedIsPlaying = player.isPlaying
 
+    /**
+     * The line being sung, where the system reads a song's artist: the lockscreen and the always-on
+     * display take their words from the session's metadata, not from the notification's text.
+     */
+    @Volatile
+    private var lyricLine: String? = LockscreenLyrics.now?.line
+
     init {
         cast.sink = this
     }
@@ -54,6 +62,24 @@ internal class SessionPlayer(player: Player, private val cast: CastPlayback) : F
     override fun getContentBufferedPosition() = if (cast.active) cast.positionMs else super.getContentBufferedPosition()
     override fun getDuration(): Long = if (cast.active && cast.durationMs != C.TIME_UNSET) cast.durationMs else super.getDuration()
     override fun getContentDuration(): Long = if (cast.active && cast.durationMs != C.TIME_UNSET) cast.durationMs else super.getContentDuration()
+
+    /** The song's metadata, with the line being sung standing where its artist would. */
+    override fun getMediaMetadata(): MediaMetadata {
+        val base = super.getMediaMetadata()
+        val line = lyricLine ?: return base
+        return base.buildUpon().setArtist(line).build()
+    }
+
+    /**
+     * The line changed, or the words have gone. The session reads metadata through [getMediaMetadata],
+     * but it learns of a change only from this callback: the notification and the lockscreen follow it.
+     */
+    fun showLyric(line: String?) {
+        if (lyricLine == line) return
+        lyricLine = line
+        val metadata = getMediaMetadata()
+        listeners.forEach { it.onMediaMetadataChanged(metadata) }
+    }
 
     // The TV is a remote output with a volume of its own: the phone's volume keys move it.
     override fun getDeviceInfo(): DeviceInfo = if (cast.active) TvDevice else super.getDeviceInfo()

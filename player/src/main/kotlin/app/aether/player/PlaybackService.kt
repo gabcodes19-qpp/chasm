@@ -260,7 +260,7 @@ class PlaybackService : MediaLibraryService() {
             object : androidx.media3.session.DefaultMediaNotificationProvider(this@PlaybackService) {
                 override fun getNotificationContentText(metadata: MediaMetadata): CharSequence? {
                     val sung = LockscreenLyrics.now
-                    if (sung != null && sung.title == metadata.title?.toString() && sung.artist == metadata.artist?.toString()) return sung.line
+                    if (sung != null && sung.title == metadata.title?.toString()) return sung.line
                     return super.getNotificationContentText(metadata)
                 }
             }.apply { setSmallIcon(R.drawable.aether_mark) },
@@ -268,8 +268,15 @@ class PlaybackService : MediaLibraryService() {
         session = MediaLibrarySession.Builder(this, SessionPlayer(player, cast), Callback())
             .apply { env.sessionActivity()?.let { setSessionActivity(it) } }
             .build()
-        // A new line, or none: the media notification is built again, quietly (it never alerts twice).
-        LockscreenLyrics.redraw = { scope.launch { if (session != null) triggerNotificationUpdate() } }
+        // A new line, or none: the session's metadata changes (the lockscreen reads that, not the
+        // notification's text), and the media notification is built again, quietly.
+        LockscreenLyrics.redraw = {
+            scope.launch {
+                (session?.player as? SessionPlayer)?.showLyric(LockscreenLyrics.now?.line)
+                if (session != null) triggerNotificationUpdate()
+            }
+        }
+        (session?.player as? SessionPlayer)?.showLyric(LockscreenLyrics.now?.line)
         publishWidget()
         CastController.ensureStarted(this)
         CastController.attach(cast)
@@ -539,6 +546,7 @@ class PlaybackService : MediaLibraryService() {
         incoming.addListener(watcher)
         crossfader.adopt(incoming)
         session?.player = SessionPlayer(incoming, cast)
+        (session?.player as? SessionPlayer)?.showLyric(LockscreenLyrics.now?.line)
         // A blend's incoming song becomes current without the queue moving on by itself, so "sleep after
         // this song" is honoured here too (BitChord's adoptPlayer).
         if (SleepTimer.afterTrack.value) sleepNow()
