@@ -22,7 +22,7 @@ val sideBySide = providers.gradleProperty("aether.applicationIdSuffix").orNull
 // The Spotify developer app's public client id. PKCE needs no secret; a listener can also paste
 // their own in Settings, so a build made without one still connects.
 val spotifyClientId = providers.gradleProperty("chasm.spotifyClientId").orNull
-    ?: System.getenv("CHASM_SPOTIFY_CLIENT_ID").orNull
+    ?: System.getenv("CHASM_SPOTIFY_CLIENT_ID")
     ?: ""
 
 android {
