@@ -55,7 +55,7 @@ Android 10 or later. Every release is signed with the same key, so a new version
 
 ## Privacy
 
-Your YouTube sign-in is sealed with the Android Keystore. A card leaves the phone only when you send it. Apart from fetching music, CHASM makes five kinds of request. Each can be turned off, in Settings or, for a song's video, with the video key on Now Playing, and none says anything about you.
+CHASM has no ads, no tracking, no analytics and no server of ours. Your likes, playlists, history and statistics stay on your phone. Your YouTube sign-in is sealed with the Android Keystore. A card leaves the phone only when you send it. Apart from fetching music, CHASM makes five kinds of request. Each can be turned off, in Settings or, for a song's video, with the video key on Now Playing, and none says anything about you.
 
 | For | Asks | Sends |
 |---|---|---|
