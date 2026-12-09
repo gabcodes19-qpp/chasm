@@ -207,7 +207,7 @@ class Spotify(private val container: Container) {
                     _state.value = SpotifyState.Failed("Spotify didn't send an authorization code. Nothing changed.")
                     return@launch
                 }
-                exchange(answer, id, verifier)
+                runCatching { exchange(answer, id, verifier) }
                     .onFailure { e ->
                         _state.value = SpotifyState.Failed(e.message ?: "Spotify didn't accept the sign-in.")
                     }

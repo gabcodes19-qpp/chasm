@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aether.AetherApp
 import app.aether.core.designsystem.component.Txt
 import app.aether.core.designsystem.theme.Ink
+import app.aether.core.model.PlaybackStatus
 import app.aether.core.designsystem.theme.Type
 import app.aether.player.LockscreenLyrics
 import kotlinx.coroutines.flow.collect
@@ -273,7 +274,7 @@ class LockscreenLyricsSurface(private val app: AetherApp) {
         val ready = keyguard?.isKeyguardLocked == true &&
             power?.isInteractive == true &&
             state.current != null &&
-            (state.isPlaying || state.status == app.aether.core.model.PlaybackStatus.BUFFERING) &&
+            (state.isPlaying || state.status == PlaybackStatus.BUFFERING) &&
             LockscreenLyrics.now != null
         if (!ready) {
             LockscreenLyricsActivity.finish(app)
